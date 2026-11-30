@@ -1,7 +1,7 @@
 {
- "at": "11/30 11:19",
+ "at": "11/30 18:37",
  "date": "2026-11-30",
- "summary": "총 37건(신규 0). 사이트별 굿잡피티 8·메디잡 28·사람인 2 (자동 수집 11/30 11:19, 굿잡피티 8, 메디잡 0). 오늘·내일 마감: 삼성서울병원, 서울바른척도병원(인천), 서울아산병원, 하병원.",
+ "summary": "총 27건(신규 0). 사이트별 굿잡피티 4·메디잡 22·사람인 2 (자동 수집 11/30 18:37, 굿잡피티 8, 메디잡 3, 경력직만 뽑는 공고 뺌 10건, 마감 확인으로 뺌 3건(서울바른척도병원(인천), 대찬병원, 흥K병원)). 오늘·내일 마감: 삼성서울병원, 하병원.",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -15,32 +15,6 @@
    "source": "굿잡피티",
    "kind": "종합병원",
    "first": "2026-11-25",
-   "isNew": false
-  },
-  {
-   "hospital": "서울바른척도병원(인천) (인천 서울바른척도병원 물리치료사 구인)",
-   "region": "인천 남동구",
-   "type": "정규직",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "2026-11-30",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3779244",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-11-19",
-   "isNew": false
-  },
-  {
-   "hospital": "서울아산병원 (재활의학과 연구원(물리치료사) 모집)",
-   "region": "서울",
-   "type": "계약직",
-   "career": "경력",
-   "pay": "",
-   "deadline": "2026-11-30",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6289",
-   "source": "굿잡피티",
-   "kind": "대학병원",
-   "first": "2026-11-26",
    "isNew": false
   },
   {
@@ -81,58 +55,6 @@
    "isNew": false,
    "kind": "어린이재활병원",
    "first": "2026-11-17"
-  },
-  {
-   "hospital": "에이치플러스자립병원 ((회복기재활) 서울효천의료재단 에이치플러…)",
-   "region": "서울",
-   "type": "정규직",
-   "career": "경력",
-   "pay": "",
-   "deadline": "2026-12-03",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6369",
-   "source": "굿잡피티",
-   "kind": "재활병원",
-   "first": "2026-11-25",
-   "isNew": false
-  },
-  {
-   "hospital": "녹색병원 (재활센터 물리치료사 채용 (정규직 1명))",
-   "region": "서울",
-   "type": "정규직",
-   "career": "경력",
-   "pay": "",
-   "deadline": "2026-12-04",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6394",
-   "source": "굿잡피티",
-   "kind": "종합병원",
-   "first": "2026-11-28",
-   "isNew": false
-  },
-  {
-   "hospital": "원진재단부설 녹색병원 (녹색병원(서울) 물리치료사 모집공고 (정…)",
-   "region": "서울 중랑구",
-   "type": "정규직",
-   "career": "경력 1년",
-   "pay": "",
-   "deadline": "2026-12-04",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3780308",
-   "source": "메디잡",
-   "kind": "종합병원",
-   "first": "2026-11-21",
-   "isNew": false
-  },
-  {
-   "hospital": "연세마두병원 (일산 연세마두병원 운동치료실 알바 구인)",
-   "region": "고양시 일산동구",
-   "type": "정규직",
-   "career": "경력 1년",
-   "pay": "물리치료사 일급: 160,000 원",
-   "deadline": "2026-12-05",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3782538",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-11-24",
-   "isNew": false
   },
   {
    "hospital": "강동삼성재활의학과병원",
@@ -278,19 +200,6 @@
    "first": "2026-11-17"
   },
   {
-   "hospital": "대찬병원 (인천 대찬병원 물리치료사 (통증치료파트…)",
-   "region": "인천 남동구",
-   "type": "파트타임(시간제)",
-   "career": "경력무관",
-   "pay": "물리치료사 월급: 2,001,000 ~ 2,001,000 만원",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3784641",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-11-26",
-   "isNew": false
-  },
-  {
    "hospital": "두손병원",
    "region": "안산시 단원구",
    "type": "병원",
@@ -330,19 +239,6 @@
    "first": "2026-11-17"
   },
   {
-   "hospital": "본바움병원 (은평 본바움병원에서 물리치료 선생님 구인…)",
-   "region": "서울",
-   "type": "정규직",
-   "career": "경력",
-   "pay": "",
-   "deadline": "채용시마감",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6383",
-   "source": "굿잡피티",
-   "kind": "정형·척추 전문병원",
-   "first": "2026-11-26",
-   "isNew": false
-  },
-  {
    "hospital": "수병원 (수병원 도수치료사 모집 (사원 ~ 실장급…)",
    "region": "수원시",
    "type": "정규직",
@@ -380,19 +276,6 @@
    "isNew": false,
    "kind": "재활병원",
    "first": "2026-11-17"
-  },
-  {
-   "hospital": "안산튼튼병원 (안산튼튼병원 물리치료사 채용 (도수치료))",
-   "region": "안산시 상록구",
-   "type": "정규직",
-   "career": "경력 3년",
-   "pay": "",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3781854",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-11-23",
-   "isNew": false
   },
   {
    "hospital": "원탑병원 (원탑병원에서 물리치료실 선생님 채용 합니…)",
@@ -471,19 +354,6 @@
    "isNew": false,
    "kind": "병원",
    "first": "2026-11-17"
-  },
-  {
-   "hospital": "흥K병원 (시흥 능곡 흥K병원에서 물리치료 (루틴)…)",
-   "region": "시흥시",
-   "type": "계약직,임시직",
-   "career": "경력무관",
-   "pay": "물리치료사 일급: 130,000 원",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3784795",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-11-26",
-   "isNew": false
   }
  ]
 }
