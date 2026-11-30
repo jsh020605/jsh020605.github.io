@@ -424,7 +424,7 @@ function refreshEnv() {
 function setTab(t) { tab = t; run = null; rev = null; drill = null; document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === t))); render(); window.scrollTo(0, 0); }
 function render() {
   const v = $("#view");
-  if (run) { v.innerHTML = viewRun(); const t = $("#explainIn"); if (t) t.addEventListener("input", () => { run.explain = t.value; }); return; }
+  if (run) { v.innerHTML = viewRun(); const t = $("#explainIn"); if (t) t.addEventListener("input", () => { run.explain = t.value; }); const cp = $("#copyIn"); if (cp) cp.addEventListener("input", () => { run.copy = cp.value; }); return; }
   if (rev) { v.innerHTML = viewReview(); return; }
   if (drill) { v.innerHTML = viewDrill(); return; }
   v.innerHTML = tab === "cards" ? viewCards() : tab === "settings" ? viewSettings() : viewHome();
@@ -505,7 +505,7 @@ function viewRun() {
     if (run.grade) {
       const g = run.grade;
       h += '<div class="row" style="align-items:flex-end;gap:10px"><span class="score">' + (g.score | 0) + '</span><span class="small muted">/ 100 · Gemini 채점</span>' + (window.speechSynthesis && voiceOn ? '<button class="btn sm" data-act="speakGrade">🔊 다시 듣기</button>' : "") + "</div>" + (g.summary ? '<p class="concept small" style="margin:0">' + esc(g.summary) + "</p>" : "") +
-        (!asArr(g.missing).length && !asArr(g.wrong).length ? '<div class="notice ok">틀리거나 빠뜨린 부분이 없어요 👏</div>' : "") + block("❗ 안 말한 부분 (설명)", g.missing, "warn") + block("✖ 틀리게 말한 부분 (바로잡기)", g.wrong, "no") + (g.better ? '<div class="gb"><h3>이렇게 말하면 더 좋아요</h3><p class="small" style="margin:4px 0 0">' + esc(g.better) + "</p></div>" : "") +
+        (!asArr(g.missing).length && !asArr(g.wrong).length ? '<div class="notice ok">틀리거나 빠뜨린 부분이 없어요 👏</div>' : "") + block("❗ 안 말한 부분 (설명)", g.missing, "warn") + block("✖ 틀리게 말한 부분 (바로잡기)", g.wrong, "no") + (g.better ? '<div class="gb"><h3>이렇게 말하면 더 좋아요</h3><p class="small" style="margin:4px 0 0">' + (run.copyHide ? '<span class="muted">(가려 둠 — 기억해서 써 보세요)</span>' : (run.copyRes ? run.copyRes.html : esc(g.better))) + "</p></div>" + copyBox(g.better) : "") +
         '<div class="row"><button class="btn omr" data-act="finish">카드 끝내기 → 홈</button><button class="btn ghost" data-act="regrade">다시 채점</button></div>';
     } else {
       h += '<div class="row"><button class="btn omr" data-act="grade"' + (run.busy ? " disabled" : "") + ">" + (run.busy ? esc(run.busyMsg || "Gemini가 채점하는 중…") : "✅ 채점 받기") + '</button><button class="btn" data-act="finish">카드 끝내기 (채점 없이)</button></div>';
@@ -535,11 +535,33 @@ async function grade() {
   run.busy = false; run.busyMsg = ""; render();
 }
 const asArr = v => Array.isArray(v) ? v : (v ? [v] : []);
+/* ✍️ 따라 쓰며 외우기 (사용자 2026-11-30): 모범 설명을 소리 내어 따라 말하거나 직접 써 보고, 빠진 말을 바로 보여 준다 */
+const cpNorm = t => String(t || "").replace(/[\s.,·!?()\[\]"'“”‘’:;\/~\-→=]+/g, "");
+function copyCompare(model, typed) {
+  const T = cpNorm(typed), words = String(model || "").split(/\s+/).filter(Boolean);
+  let hit = 0, total = 0;
+  const html = words.map(w => {
+    const k = cpNorm(w); if (k.length < 2) return esc(w);
+    total++;
+    // 조사 차이는 봐준다: 끝 글자 1~2개를 뗀 앞부분이 들어 있으면 맞음
+    const ok = T.includes(k) || (k.length >= 3 && T.includes(k.slice(0, -1))) || (k.length >= 4 && T.includes(k.slice(0, -2)));
+    if (ok) hit++;
+    return ok ? '<span style="color:var(--ok)">' + esc(w) + "</span>" : '<mark style="background:var(--warn-soft,#fff3cd);color:var(--no)">' + esc(w) + "</mark>";
+  }).join(" ");
+  return { pct: total ? Math.round(hit / total * 100) : 0, html, miss: total - hit };
+}
+function copyBox(model) {
+  const r = run.copyRes;
+  return '<div class="sheet" style="padding:12px"><h3>✍️ 따라 쓰며 외우기</h3><p class="small muted" style="margin:0">위 「이렇게 말하면 더 좋아요」를 소리 내어 따라 말하거나 직접 써 보세요. 「맞춰 보기」를 누르면 빠진 말을 <mark style="background:var(--warn-soft,#fff3cd);color:var(--no)">노란색</mark>으로 보여 줘요. 익숙해지면 「모범 답 가리기」를 켜고 기억해서 써 보세요.</p>' +
+    '<div class="row">' + micBtn("copyIn") + '<button class="btn sm" data-act="copyHide" aria-pressed="' + !!run.copyHide + '">' + (run.copyHide ? "👀 모범 답 보이기" : "🙈 모범 답 가리기") + '</button></div>' +
+    '<textarea id="copyIn" placeholder="여기에 따라 쓰거나 말해 보세요.">' + esc(run.copy || "") + "</textarea>" +
+    '<div class="row"><button class="btn primary" data-act="copyCheck">맞춰 보기</button>' + (r ? '<span class="chip ' + (r.pct >= 90 ? "ok" : "") + '">' + r.pct + "% 일치" + (r.miss ? " · 빠진 말 " + r.miss + "개" : " · 다 썼어요 👏") + "</span>" : "") + (r ? '<button class="btn ghost sm" data-act="copyAgain">지우고 다시</button>' : "") + "</div></div>";
+}
 function buildEntry() {
   const c = run.card, quiz = asArr(c.quiz), g = run.grade, total = quiz.length, qs = quizScore();
   const ch = (q, i) => { const v = asArr(q.choices)[i]; return v == null ? "안 고름" : String(v); };
   return {
-    date: today(), quiz: qs + "/" + total, explain: g ? (g.score | 0) : null,
+    date: today(), quiz: qs + "/" + total, explain: g ? (g.score | 0) : null, copy: run.copyRes ? run.copyRes.pct : null,
     asked: quiz.map((q, i) => ({ q: String(q.q || ""), ok: run.picks[i] === q.answer, right: ch(q, q.answer) })),
     wrongQs: quiz.map((q, i) => ({ q, i })).filter(o => run.picks[o.i] !== o.q.answer).map(({ q, i }) => ({ q: String(q.q || ""), mine: ch(q, run.picks[i]), right: ch(q, q.answer), why: String(q.why || "") })),
     missed: g ? asArr(g.missing).map(m => typeof m === "object" ? { point: String(m.point || ""), explain: String(m.explain || "") } : { point: String(m), explain: "" }).filter(x => x.point) : [],
@@ -773,7 +795,10 @@ document.addEventListener("click", async e => {
   if (a === "speakGrade") return speak(gradeSpeech(run.grade));
   if (a === "mic") return micToggle(id);
   if (a === "grade") return grade();
-  if (a === "regrade") { run.grade = null; return grade(); }
+  if (a === "regrade") { run.grade = null; run.copyRes = null; return grade(); }
+  if (a === "copyCheck") { const el = $("#copyIn"); run.copy = el ? el.value : run.copy || ""; if (!run.copy.trim()) return; run.copyRes = copyCompare((run.grade || {}).better, run.copy); run.copyHide = false; try { recordCard(); } catch (x) {} return render(); }
+  if (a === "copyHide") { const el = $("#copyIn"); if (el) run.copy = el.value; run.copyHide = !run.copyHide; run.copyRes = null; return render(); }
+  if (a === "copyAgain") { run.copy = ""; run.copyRes = null; return render(); }
   if (a === "finish") return finishCard();
   if (a === "revStart") return reviewStart();
   if (a === "voice") return toggleVoice();
