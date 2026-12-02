@@ -1,7 +1,7 @@
 {
- "at": "12/02 07:02",
+ "at": "12/02 18:05",
  "date": "2026-12-02",
- "summary": "총 29건(신규 4). 사이트별 굿잡피티 4·메디잡 24·사람인 2 (자동 수집 12/02 07:02, 굿잡피티 8, 메디잡 2, 경력직만 뽑는 공고 뺌 5건). 오늘·내일 마감: 넥슨어린이재활병원, 푸르메재단 넥슨어린이재활병원.",
+ "summary": "총 32건(신규 7). 사이트별 굿잡피티 4·메디잡 27·사람인 2 (자동 수집 12/02 18:05, 굿잡피티 8, 메디잡 3, 경력직만 뽑는 공고 뺌 5건). 오늘·내일 마감: 넥슨어린이재활병원, 푸르메재단 넥슨어린이재활병원.",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -171,6 +171,19 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-01",
+   "isNew": true
+  },
+  {
+   "hospital": "새울병원 (경기도 부천 새울병원 물리치료사 정직원…)",
+   "region": "부천시",
+   "type": "정규직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "2027-01-02",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3789275",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-02",
    "isNew": true
   },
   {
@@ -380,6 +393,32 @@
    "isNew": false,
    "kind": "병원",
    "first": "2026-11-17"
+  },
+  {
+   "hospital": "흥K병원 (시흥 능곡 흥K병원에서 계약직(16개월)…)",
+   "region": "시흥시",
+   "type": "계약직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3789095",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-02",
+   "isNew": true
+  },
+  {
+   "hospital": "흥K병원 (시흥 능곡 흥K병원에서 계약직(5개월)…)",
+   "region": "시흥시",
+   "type": "계약직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3789092",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-02",
+   "isNew": true
   }
  ]
 }
