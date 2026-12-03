@@ -1,35 +1,9 @@
 {
- "at": "12/02 18:05",
- "date": "2026-12-02",
- "summary": "총 32건(신규 7). 사이트별 굿잡피티 4·메디잡 27·사람인 2 (자동 수집 12/02 18:05, 굿잡피티 8, 메디잡 3, 경력직만 뽑는 공고 뺌 5건). 오늘·내일 마감: 넥슨어린이재활병원, 푸르메재단 넥슨어린이재활병원.",
+ "at": "12/03 10:47",
+ "date": "2026-12-03",
+ "summary": "총 32건(신규 5). 사이트별 사람인 2·메디잡 28·굿잡피티 3 (자동 수집 12/03 10:47, 굿잡피티 실패(URLError), 메디잡 2).",
  "checked": "자동 수집 (매일)",
  "items": [
-  {
-   "hospital": "넥슨어린이재활병원 (물리치료사(계약직 2명) 채용 공고)",
-   "region": "서울",
-   "type": "계약직",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "2026-12-02",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6342",
-   "source": "굿잡피티",
-   "kind": "어린이재활병원",
-   "first": "2026-11-19",
-   "isNew": false
-  },
-  {
-   "hospital": "푸르메재단 넥슨어린이재활병원",
-   "region": "서울 마포구",
-   "type": "재활병원",
-   "career": "경력무관",
-   "pay": "내규",
-   "deadline": "2026-12-02",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3777318",
-   "source": "메디잡",
-   "isNew": false,
-   "kind": "어린이재활병원",
-   "first": "2026-11-17"
-  },
   {
    "hospital": "강동삼성재활의학과병원",
    "region": "서울 강동구",
@@ -145,7 +119,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-01",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "미래본병원 (잠실역 7번 출구 도보 1분 미래본병원…)",
@@ -171,7 +145,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-01",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "새울병원 (경기도 부천 새울병원 물리치료사 정직원…)",
@@ -200,6 +174,19 @@
    "first": "2026-11-17"
   },
   {
+   "hospital": "가산의료재단 광동병원 (광동병원 물리치료사 아르바이트 모집합니다…)",
+   "region": "서울 강남구",
+   "type": "파트타임(시간제)",
+   "career": "경력무관",
+   "pay": "물리치료사 일급: 80,000 원",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3789550",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-03",
+   "isNew": true
+  },
+  {
    "hospital": "강철병원 (재활물리치료센터)",
    "region": "서울 송파구",
    "type": "병원",
@@ -223,7 +210,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-01",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "두손병원",
@@ -314,6 +301,19 @@
    "source": "굿잡피티",
    "kind": "정형·척추 전문병원",
    "first": "2026-12-01",
+   "isNew": false
+  },
+  {
+   "hospital": "에이스(ace)병원 (에이스병원 인재 채용~!! 물리치료사(통…)",
+   "region": "안산시 단원구",
+   "type": "정규직,계약직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3789497",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-03",
    "isNew": true
   },
   {
