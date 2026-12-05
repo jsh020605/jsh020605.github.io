@@ -1,7 +1,7 @@
 {
- "at": "12/04 18:00",
- "date": "2026-12-04",
- "summary": "총 29건(신규 6). 사이트별 사람인 2·메디잡 23·굿잡피티 5 (자동 수집 12/04 18:00, 굿잡피티 9, 메디잡 1, 경력직만 뽑는 공고 뺌 4건, 마감 확인으로 뺌 3건(청라국제병원, 미래본병원, 의료법인 지암의료재단 퍼스트병원)).",
+ "at": "12/05 11:08",
+ "date": "2026-12-05",
+ "summary": "총 25건(신규 3). 사이트별 사람인 2·메디잡 23·굿잡피티 1 (자동 수집 12/05 11:08, 굿잡피티 0, 메디잡 3, 경력직만 뽑는 공고 뺌 2건, 마감 확인으로 뺌 5건(인천 효성병원, 서울재활병원, 인천 효성병원, 새울병원, 아인병원)).",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -18,19 +18,6 @@
    "first": "2026-11-17"
   },
   {
-   "hospital": "인천 효성병원 (NDT 단기계약직(아르바이트) 구인)",
-   "region": "인천",
-   "type": "계약직 · 알바",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "2026-12-13",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6337",
-   "source": "굿잡피티",
-   "kind": "정형·척추 전문병원",
-   "first": "2026-11-17",
-   "isNew": false
-  },
-  {
    "hospital": "동안산병원",
    "region": "안산시 상록구",
    "type": "병원",
@@ -44,19 +31,6 @@
    "first": "2026-11-17"
   },
   {
-   "hospital": "서울재활병원 (청소년물리치료사(계약직) 모집)",
-   "region": "서울",
-   "type": "계약직",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "2026-12-16",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6426",
-   "source": "굿잡피티",
-   "kind": "재활병원",
-   "first": "2026-12-04",
-   "isNew": true
-  },
-  {
    "hospital": "서울대학교병원 (.gj-interest-heart-slo…)",
    "region": "서울",
    "type": "계약직",
@@ -68,19 +42,6 @@
    "kind": "대학병원",
    "first": "2026-12-04",
    "isNew": true
-  },
-  {
-   "hospital": "인천 효성병원 (NDT 아르바이트 구인공고)",
-   "region": "인천",
-   "type": "계약직 · 알바",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "2026-12-18",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6351",
-   "source": "굿잡피티",
-   "kind": "정형·척추 전문병원",
-   "first": "2026-11-24",
-   "isNew": false
   },
   {
    "hospital": "아너스힐병원 (아너스힐병원 김포에서 물리치료사(육아휴직…)",
@@ -109,17 +70,17 @@
    "isNew": false
   },
   {
-   "hospital": "새울병원 (경기도 부천 새울병원 물리치료사 정직원…)",
-   "region": "부천시",
+   "hospital": "에이블재활병원 (2027년 에이블병원 신규직원 채용공고…)",
+   "region": "수원시 팔달구",
    "type": "정규직",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "2027-01-02",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3789275",
+   "career": "신입",
+   "pay": "물리치료사 연봉: 2,700 ~ 3,000 만원",
+   "deadline": "2026-12-31",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3791129",
    "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-12-02",
-   "isNew": false
+   "kind": "종합병원",
+   "first": "2026-12-05",
+   "isNew": true
   },
   {
    "hospital": "(의)장산의료재단 이춘택병원 (육아휴직 대체)",
@@ -145,7 +106,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-03",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "강철병원 (재활물리치료센터)",
@@ -265,19 +226,6 @@
    "first": "2026-11-17"
   },
   {
-   "hospital": "아인병원 (재활치료팀 물리치료사 채용(증원))",
-   "region": "인천",
-   "type": "정규직 · 계약직",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "채용시마감",
-   "url": "https://www.goodjobpt.com/bbs/board.php?bo_table=job&wr_id=6409",
-   "source": "굿잡피티",
-   "kind": "정형·척추 전문병원",
-   "first": "2026-12-01",
-   "isNew": false
-  },
-  {
    "hospital": "에이스(ace)병원 (에이스병원 인재 채용~!! 물리치료사(통…)",
    "region": "안산시 단원구",
    "type": "정규직,계약직",
@@ -288,7 +236,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-03",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "연세하나병원 (연세하나병원 도수재활치료실 접수 및 상담…)",
@@ -301,7 +249,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-03",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "원탑병원 (원탑병원에서 물리치료실 선생님 채용 합니…)",
