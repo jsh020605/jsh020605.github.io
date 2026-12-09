@@ -1,7 +1,7 @@
 {
- "at": "12/09 07:11",
+ "at": "12/09 18:00",
  "date": "2026-12-09",
- "summary": "총 21건(신규 1). 사이트별 사람인 1·메디잡 21 (자동 수집 12/09 07:11, 굿잡피티 0, 메디잡 2, 경력직만 뽑는 공고 뺌 1건). 오늘·내일 마감: 강동삼성재활의학과병원.",
+ "summary": "총 23건(신규 4). 사이트별 사람인 1·메디잡 23 (자동 수집 12/09 18:00, 굿잡피티 0, 메디잡 4, 경력직만 뽑는 공고 뺌 1건, 마감 확인으로 뺌 1건(아너스힐병원)). 오늘·내일 마감: 강동삼성재활의학과병원.",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -16,19 +16,6 @@
    "isNew": false,
    "kind": "재활병원",
    "first": "2026-11-17"
-  },
-  {
-   "hospital": "아너스힐병원 (아너스힐병원 김포에서 물리치료사(육아휴직…)",
-   "region": "김포시",
-   "type": "계약직,임시직",
-   "career": "경력무관",
-   "pay": "물리치료사 연봉: 3,000 ~ 3,000 만원",
-   "deadline": "2026-12-24",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3782937",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-11-25",
-   "isNew": false
   },
   {
    "hospital": "베데스다병원 (수원 베데스다 재활병원 2027년도 신규…)",
@@ -55,6 +42,19 @@
    "kind": "종합병원",
    "first": "2026-12-05",
    "isNew": false
+  },
+  {
+   "hospital": "아너스힐병원 (아너스힐병원 김포에서 물리치료사(육아휴직…)",
+   "region": "김포시",
+   "type": "계약직,임시직",
+   "career": "경력무관",
+   "pay": "물리치료사 연봉: 3,000 ~ 3,000 만원",
+   "deadline": "2027-01-09",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3794593",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-09",
+   "isNew": true
   },
   {
    "hospital": "(의)장산의료재단 이춘택병원 (육아휴직 대체)",
@@ -133,6 +133,19 @@
    "isNew": false,
    "kind": "병원",
    "first": "2026-11-17"
+  },
+  {
+   "hospital": "미추홀병원 (미추홀병원 2027년 신입(인턴)치료사…)",
+   "region": "인천 남동구",
+   "type": "병원",
+   "career": "신입",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3794627",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-09",
+   "isNew": true
   },
   {
    "hospital": "박진영병원 (물리치료실)",
@@ -224,6 +237,19 @@
    "isNew": false,
    "kind": "정형·척추 전문병원",
    "first": "2026-11-17"
+  },
+  {
+   "hospital": "저스트병원 (저스트병원 물리치료사 토요일 고정 아르바…)",
+   "region": "인천 미추홀구",
+   "type": "파트타임(시간제)",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3794539",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-09",
+   "isNew": true
   },
   {
    "hospital": "제일정형외과병원 (물리치료사 아르바이트 채용 공고(토요일…)",
