@@ -1,9 +1,22 @@
 {
- "at": "12/16 09:21",
+ "at": "12/16 18:00",
  "date": "2026-12-16",
- "summary": "총 24건(신규 3). 사이트별 메디잡 24 (자동 수집 12/16 09:21, 굿잡피티 0, 메디잡 2).",
+ "summary": "총 25건(신규 7). 사이트별 메디잡 25 (자동 수집 12/16 18:00, 굿잡피티 0, 메디잡 4, 마감 확인으로 뺌 2건(낭만병원, 큐본병원)).",
  "checked": "자동 수집 (매일)",
  "items": [
+  {
+   "hospital": "하병원 (강남하병원 12월 24일 물리치료 알바선…)",
+   "region": "서울 강남구",
+   "type": "파트타임(시간제)",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "2026-12-23",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3799924",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-16",
+   "isNew": true
+  },
   {
    "hospital": "로이병원 (2027년 로이병원 신입 물리치료사 채용…)",
    "region": "서울 종로구",
@@ -109,17 +122,17 @@
    "isNew": false
   },
   {
-   "hospital": "낭만병원 (낭만병원 물리치료사(루틴) 채용 공고)",
-   "region": "서울 동작구",
+   "hospital": "김포다조은병원 (김포다조은병원 물리치료사 선생님 모십니다…)",
+   "region": "김포시",
    "type": "정규직",
    "career": "경력무관",
-   "pay": "",
+   "pay": "물리치료사 연봉: 3,200 ~ 4,200 만원",
    "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3795363",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3799753",
    "source": "메디잡",
    "kind": "병원",
-   "first": "2026-12-10",
-   "isNew": false
+   "first": "2026-12-16",
+   "isNew": true
   },
   {
    "hospital": "다인병원 (수원다인병원에서 통증물리치료 담당 물리치…)",
@@ -265,17 +278,30 @@
    "isNew": false
   },
   {
-   "hospital": "제일정형외과병원 (물리치료사 아르바이트 채용 공고(토요일…)",
+   "hospital": "제일정형외과병원 (제일정형외과병원 물리치료 아르바이트 채용…)",
    "region": "서울 강남구",
    "type": "파트타임(시간제)",
    "career": "경력무관",
-   "pay": "물리치료사 일급: 60,000 원",
+   "pay": "물리치료사 일급: 70,000 원",
    "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3783877",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3799854",
    "source": "메디잡",
    "kind": "정형·척추 전문병원",
-   "first": "2026-11-25",
-   "isNew": false
+   "first": "2026-12-16",
+   "isNew": true
+  },
+  {
+   "hospital": "주안퍼스트병원 (주안퍼스트병원 17(목) 하루 루틴 알바…)",
+   "region": "인천 미추홀구",
+   "type": "정규직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3799692",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-16",
+   "isNew": true
   },
   {
    "hospital": "코리아병원 (단순물리치료 및 체외충격파치료(인센),신…)",
@@ -289,19 +315,6 @@
    "kind": "병원",
    "first": "2026-12-16",
    "isNew": true
-  },
-  {
-   "hospital": "큐본병원 (11월 개원, 루틴)",
-   "region": "서울 중구",
-   "type": "병원",
-   "career": "경력무관",
-   "pay": "내규",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3762918",
-   "source": "메디잡",
-   "isNew": false,
-   "kind": "병원",
-   "first": "2026-11-17"
   },
   {
    "hospital": "흥K병원 (시흥 능곡 흥K병원에서 계약직(5개월)…)",
