@@ -1,7 +1,7 @@
 {
- "at": "12/15 18:00",
- "date": "2026-12-15",
- "summary": "총 24건(신규 2). 사이트별 메디잡 24 (자동 수집 12/15 18:00, 굿잡피티 0, 메디잡 3, 경력직만 뽑는 공고 뺌 1건).",
+ "at": "12/16 09:21",
+ "date": "2026-12-16",
+ "summary": "총 24건(신규 3). 사이트별 메디잡 24 (자동 수집 12/16 09:21, 굿잡피티 0, 메디잡 2).",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -278,17 +278,17 @@
    "isNew": false
   },
   {
-   "hospital": "코리아병원 (신규졸업생)",
+   "hospital": "코리아병원 (단순물리치료 및 체외충격파치료(인센),신…)",
    "region": "서울 동대문구",
-   "type": "병원",
-   "career": "경력무관",
-   "pay": "내규, 체외충격파 인센티브",
+   "type": "정규직",
+   "career": "신입",
+   "pay": "",
    "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3705798",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3799247",
    "source": "메디잡",
-   "isNew": false,
    "kind": "병원",
-   "first": "2026-11-17"
+   "first": "2026-12-16",
+   "isNew": true
   },
   {
    "hospital": "큐본병원 (11월 개원, 루틴)",
