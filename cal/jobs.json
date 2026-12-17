@@ -1,7 +1,7 @@
 {
- "at": "12/17 18:05",
- "date": "2026-12-17",
- "summary": "총 24건(신규 6). 사이트별 메디잡 24 (자동 수집 12/17 18:05, 굿잡피티 0, 메디잡 2, 경력직만 뽑는 공고 뺌 1건, 마감 확인으로 뺌 1건(가산의료재단 광동병원)).",
+ "at": "12/18 07:10",
+ "date": "2026-12-18",
+ "summary": "총 19건(신규 1). 사이트별 메디잡 19 (자동 수집 12/18 07:10, 굿잡피티 0, 메디잡 2, 경력직만 뽑는 공고 뺌 1건).",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -15,7 +15,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-16",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "로이병원 (2027년 로이병원 신입 물리치료사 채용…)",
@@ -96,19 +96,6 @@
    "isNew": true
   },
   {
-   "hospital": "(의)장산의료재단 이춘택병원 (육아휴직 대체)",
-   "region": "수원시 팔달구",
-   "type": "병원",
-   "career": "경력무관",
-   "pay": "계약직, 내규",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3759288",
-   "source": "메디잡",
-   "isNew": false,
-   "kind": "정형·척추 전문병원",
-   "first": "2026-11-17"
-  },
-  {
    "hospital": "광혜병원 (물리치료사 모집합니다. (신입가능))",
    "region": "서울 강남구",
    "type": "정규직",
@@ -132,7 +119,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-16",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "다인병원 (수원다인병원에서 통증물리치료 담당 물리치…)",
@@ -148,32 +135,6 @@
    "isNew": false
   },
   {
-   "hospital": "두손병원",
-   "region": "안산시 단원구",
-   "type": "병원",
-   "career": "신입",
-   "pay": "내규",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3767713",
-   "source": "메디잡",
-   "isNew": false,
-   "kind": "정형·척추 전문병원",
-   "first": "2026-11-17"
-  },
-  {
-   "hospital": "러스크서울병원",
-   "region": "서울 중랑구",
-   "type": "병원",
-   "career": "경력무관",
-   "pay": "연봉 3,000~3,500만원",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3752448",
-   "source": "메디잡",
-   "isNew": false,
-   "kind": "병원",
-   "first": "2026-11-17"
-  },
-  {
    "hospital": "미추홀병원 (미추홀병원 2027년 신입(인턴)치료사…)",
    "region": "인천 남동구",
    "type": "병원",
@@ -185,19 +146,6 @@
    "kind": "병원",
    "first": "2026-12-09",
    "isNew": false
-  },
-  {
-   "hospital": "아름본재활의학과병원 (인계동, 비써티자)",
-   "region": "수원시 팔달구",
-   "type": "재활병원",
-   "career": "경력무관",
-   "pay": "연봉 2,700만원~ (면접 후 결정)",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3776299",
-   "source": "메디잡",
-   "isNew": false,
-   "kind": "재활병원",
-   "first": "2026-11-17"
   },
   {
    "hospital": "에이블재활병원 (수원 에이블병원 통증치료실 물리치료사 채…)",
@@ -239,19 +187,6 @@
    "isNew": false
   },
   {
-   "hospital": "인본병원 (매주 토요일 알바)",
-   "region": "부천시",
-   "type": "병원",
-   "career": "경력무관",
-   "pay": "아르바이트, 4시간 7만원",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3706469",
-   "source": "메디잡",
-   "isNew": false,
-   "kind": "정형·척추 전문병원",
-   "first": "2026-11-17"
-  },
-  {
    "hospital": "저스트병원 (저스트병원 물리치료사 토요일 고정 아르바…)",
    "region": "인천 미추홀구",
    "type": "파트타임(시간제)",
@@ -275,7 +210,7 @@
    "source": "메디잡",
    "kind": "정형·척추 전문병원",
    "first": "2026-12-16",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "주안퍼스트병원 (주안퍼스트병원 17(목) 하루 루틴 알바…)",
@@ -288,7 +223,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-16",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "코리아병원 (단순물리치료 및 체외충격파치료(인센),신…)",
@@ -301,7 +236,7 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-16",
-   "isNew": true
+   "isNew": false
   },
   {
    "hospital": "흥K병원 (시흥 능곡 흥K병원에서 계약직(5개월)…)",
