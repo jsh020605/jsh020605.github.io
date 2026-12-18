@@ -1,7 +1,7 @@
 {
- "at": "12/18 07:10",
+ "at": "12/18 18:08",
  "date": "2026-12-18",
- "summary": "총 19건(신규 1). 사이트별 메디잡 19 (자동 수집 12/18 07:10, 굿잡피티 0, 메디잡 2, 경력직만 뽑는 공고 뺌 1건).",
+ "summary": "총 19건(신규 4). 사이트별 메디잡 19 (자동 수집 12/18 18:08, 굿잡피티 0, 메디잡 5, 경력직만 뽑는 공고 뺌 2건, 마감 확인으로 뺌 3건(다인병원, 제일정형외과병원, 흥K병원)).",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -42,6 +42,19 @@
    "kind": "병원",
    "first": "2026-12-01",
    "isNew": false
+  },
+  {
+   "hospital": "서울안강병원 (2027년 서울안강병원 신입 치료사 2차…)",
+   "region": "서울 서초구",
+   "type": "정규직",
+   "career": "신입",
+   "pay": "",
+   "deadline": "2026-12-31",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3801578",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-18",
+   "isNew": true
   },
   {
    "hospital": "에이블재활병원 (2027년 에이블병원 신규직원 채용공고…)",
@@ -96,6 +109,32 @@
    "isNew": true
   },
   {
+   "hospital": "일등병원 (인천 남동구 일등병원에서 물리치료사 구인…)",
+   "region": "인천 남동구",
+   "type": "정규직",
+   "career": "경력무관",
+   "pay": "물리치료사 연봉: 3,000 ~ 4,000 만원",
+   "deadline": "2027-02-18",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3801443",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-18",
+   "isNew": true
+  },
+  {
+   "hospital": "강남유나이티드병원 (강남유나이티드병원 물리치료실(통증파트)알…)",
+   "region": "서울 강남구",
+   "type": "파트타임(시간제)",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3801553",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-18",
+   "isNew": true
+  },
+  {
    "hospital": "광혜병원 (물리치료사 모집합니다. (신입가능))",
    "region": "서울 강남구",
    "type": "정규직",
@@ -119,19 +158,6 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-16",
-   "isNew": false
-  },
-  {
-   "hospital": "다인병원 (수원다인병원에서 통증물리치료 담당 물리치…)",
-   "region": "수원시 장안구",
-   "type": "정규직,계약직,파트타임(시간제),협의",
-   "career": "경력무관",
-   "pay": "물리치료사 연봉: 2,800 ~ 3,300 만원",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3788370",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-12-01",
    "isNew": false
   },
   {
@@ -200,19 +226,6 @@
    "isNew": false
   },
   {
-   "hospital": "제일정형외과병원 (제일정형외과병원 물리치료 아르바이트 채용…)",
-   "region": "서울 강남구",
-   "type": "파트타임(시간제)",
-   "career": "경력무관",
-   "pay": "물리치료사 일급: 70,000 원",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3799854",
-   "source": "메디잡",
-   "kind": "정형·척추 전문병원",
-   "first": "2026-12-16",
-   "isNew": false
-  },
-  {
    "hospital": "주안퍼스트병원 (주안퍼스트병원 17(목) 하루 루틴 알바…)",
    "region": "인천 미추홀구",
    "type": "정규직",
@@ -236,19 +249,6 @@
    "source": "메디잡",
    "kind": "병원",
    "first": "2026-12-16",
-   "isNew": false
-  },
-  {
-   "hospital": "흥K병원 (시흥 능곡 흥K병원에서 계약직(5개월)…)",
-   "region": "시흥시",
-   "type": "계약직",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3792633",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-12-07",
    "isNew": false
   }
  ]
