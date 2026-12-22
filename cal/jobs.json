@@ -1,7 +1,7 @@
 {
- "at": "12/22 13:21",
+ "at": "12/22 18:00",
  "date": "2026-12-22",
- "summary": "총 17건(신규 1). 사이트별 메디잡 17 (자동 수집 12/22 13:21, 굿잡피티 실패(URLError), 메디잡 1, 마감 확인으로 뺌 2건(강남유나이티드병원, 김포다조은병원)). 오늘·내일 마감: 하병원.",
+ "summary": "총 21건(신규 5). 사이트별 메디잡 21 (자동 수집 12/22 18:00, 굿잡피티 0, 메디잡 7, 경력직만 뽑는 공고 뺌 3건). 오늘·내일 마감: 하병원.",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -109,6 +109,19 @@
    "isNew": false
   },
   {
+   "hospital": "인천하이병원 (인천하이병원 물리치료사(통증) 정규직 채…)",
+   "region": "인천 계양구",
+   "type": "정규직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "2027-01-22",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3804099",
+   "source": "메디잡",
+   "kind": "병원(종류 확인 중)",
+   "first": "2026-12-22",
+   "isNew": true
+  },
+  {
    "hospital": "주안퍼스트병원 (주안퍼스트병원 1월 한달 평일 루틴 알바…)",
    "region": "인천 미추홀구",
    "type": "정규직",
@@ -135,6 +148,19 @@
    "isNew": false
   },
   {
+   "hospital": "강남유나이티드병원 (강남유나이티드병원 물리치료실(통증파트)알…)",
+   "region": "서울 강남구",
+   "type": "파트타임(시간제)",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3803945",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-22",
+   "isNew": true
+  },
+  {
    "hospital": "광혜병원 (물리치료사 모집합니다. (신입가능))",
    "region": "서울 강남구",
    "type": "정규직",
@@ -148,6 +174,19 @@
    "isNew": false
   },
   {
+   "hospital": "더자인병원 (종합병원 물리치료실 물리치료사 채용)",
+   "region": "고양시 덕양구",
+   "type": "정규직,계약직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3804067",
+   "source": "메디잡",
+   "kind": "종합병원",
+   "first": "2026-12-22",
+   "isNew": true
+  },
+  {
    "hospital": "미추홀병원 (미추홀병원 2027년 신입(인턴)치료사…)",
    "region": "인천 남동구",
    "type": "병원",
@@ -159,6 +198,19 @@
    "kind": "병원",
    "first": "2026-12-09",
    "isNew": false
+  },
+  {
+   "hospital": "서울본브릿지병원 (서울 본브릿지 병원 스포츠재활 물리치료사…)",
+   "region": "서울 강남구",
+   "type": "정규직",
+   "career": "경력무관",
+   "pay": "물리치료사 연봉: 3,000 ~ 0 만원, 운동처방사 연봉: 2,800 ",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3803955",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-22",
+   "isNew": true
   },
   {
    "hospital": "에이블재활병원 (수원 에이블병원 통증치료실 물리치료사 채…)",
