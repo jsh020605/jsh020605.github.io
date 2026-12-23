@@ -2,7 +2,7 @@
 /* 안 보고 설명하기 (백지 공부법): 문제 3개를 푼 뒤 설명하고, Gemini가 bank.js의 핵심(pts)을 기준으로 채점한다.
    채점 기준은 서버가 explain.json에서 직접 읽는다(= bank.js의 id·제목·핵심). bank.js의 pts를 고치면 explain.json도 다시 만든다. */
 const PASS = 70;
-const AI_URL = "https://script.google.com/macros/s/AKfycbxJ8XXccwEh_Aql2TTObEJhIkpXqQbE7jUYLkfCYxMjF53U9SposIeu2wxD5GC5dDBylw/exec";
+const AI_URL = "https://script.google.com/macros/s/AKfycbxSzaX-Xiv-VLX4h-0yTo6lRbKfPfg1Hd3F9kDFDDG7BeAuVgmyLA57Pjz76-Pk3zp-MA/exec";
 const asArr = v => Array.isArray(v) ? v : (v ? [v] : []);
 const cpNorm = t => String(t || "").replace(/[\s.,·!?()\[\]"'“”‘’:;\/~\-→=]+/g, "");
 

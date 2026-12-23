@@ -130,7 +130,7 @@ const fbLink = () => location.origin + location.pathname + "#fb=" + btoa(unescap
 /* 예시 카드 모드(?demo=1): 저장 칸이 따로이고 Firebase를 켜지 않아 내 카드·기록과 섞이지 않는다 */
 const DEMO = /[?&]demo=1/.test(location.search) && !!window.GQ_DEMO;
 /* 예시 카드 AI 채점 서버(Google Apps Script) 주소. Gemini 키는 그 서버에만 있고 여기에는 없다. 비어 있거나 안 되면 핵심 낱말 비교로 채점한다 */
-const DEMO_AI_URL = "https://script.google.com/macros/s/AKfycbxJ8XXccwEh_Aql2TTObEJhIkpXqQbE7jUYLkfCYxMjF53U9SposIeu2wxD5GC5dDBylw/exec";
+const DEMO_AI_URL = "https://script.google.com/macros/s/AKfycbxSzaX-Xiv-VLX4h-0yTo6lRbKfPfg1Hd3F9kDFDDG7BeAuVgmyLA57Pjz76-Pk3zp-MA/exec";
 const PASS = 70;   // 통과 = 퀴즈 전부 맞고 설명 70점 이상 (사용자 2026-12-23)
 const DATA_K = DEMO ? "gqw.demo2" : "gqw.data";
 let S = { cards: [], days: {}, settings: { quotaCards: 30 } };
