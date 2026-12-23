@@ -60,7 +60,7 @@ h3.sub{font-size:14px;color:var(--acc);border-left:3px solid currentColor;paddin
 </head>
 <body>
 <div class="page">
-  <nav class="appnav" aria-label="내 사이트 이동"><a href="../">🏠 JO</a><a href="../cal/">📅 JO Calendar</a><a href="../gq/">📚 국시 퀘스트</a><span aria-current="page">📝 기말고사</span></nav>
+  <nav class="appnav" aria-label="내 사이트 이동"><a href="../">🏠 JO</a><a href="../cal/">📅 JO Calendar</a><a href="../gq/">📚 국시 오답 퀘스트</a><span aria-current="page">📝 기말고사</span></nav>
   <header class="top"><div><div class="small muted">3학년 2학기</div><h1>📝 기말고사 퀘스트</h1></div><span class="small muted" id="sync"></span></header>
   <div id="chips" class="row"></div>
   <main id="view" class="page" style="gap:12px"></main>
@@ -120,7 +120,7 @@ function merge(c) {
 function renderSync() { const e = $("#sync"); if (e) e.textContent = syncMsg; }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 async function initFb() {
-  if (!cfg.firebase) { syncMsg = "📱 이 기기에 저장 (국시 퀘스트 설정에서 로그인하면 계정에도)"; return renderSync(); }
+  if (!cfg.firebase) { syncMsg = "📱 이 기기에 저장 (국시 오답 퀘스트 설정에서 로그인하면 계정에도)"; return renderSync(); }
   try {
     const B = "https://www.gstatic.com/firebasejs/10.12.2/";
     await loadScript(B + "firebase-app-compat.js"); await loadScript(B + "firebase-auth-compat.js"); await loadScript(B + "firebase-firestore-compat.js");
@@ -128,7 +128,7 @@ async function initFb() {
     fdb = fb.firestore(); try { fdb.settings({ experimentalForceLongPolling: true, merge: true }); } catch (e) {}
     fb.auth().onAuthStateChanged(async u => {
       user = u || null;
-      if (!user) { syncMsg = "📱 이 기기에 저장 (로그인은 국시 퀘스트 설정에서)"; return renderSync(); }
+      if (!user) { syncMsg = "📱 이 기기에 저장 (로그인은 국시 오답 퀘스트 설정에서)"; return renderSync(); }
       try { const d = await fdb.collection("users").doc(user.uid).collection("law").doc("state").get(); if (d.exists) merge(d.data()); save(); render(); }
       catch (e) { syncMsg = "⚠ 계정에서 못 불러옴(" + (e.code || "오류") + ")"; renderSync(); }
     });

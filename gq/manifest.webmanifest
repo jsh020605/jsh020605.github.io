@@ -1,6 +1,6 @@
 {
-  "name": "국시 퀘스트",
-  "short_name": "국시",
+  "name": "국시 오답 퀘스트",
+  "short_name": "국시 오답",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

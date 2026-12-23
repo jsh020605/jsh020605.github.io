@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3a5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="국시">
-<title>국시 퀘스트</title>
+<title>국시 오답 퀘스트</title>
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" type="image/png" href="../icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -84,9 +84,9 @@ h3.sub{font-size:13.5px;margin:10px 0 4px;color:var(--blue,#2f4b8a);border-left:
 </head>
 <body>
 <div class="wrap">
-  <nav class="appnav" aria-label="내 사이트 이동"><a href="../">🏠 JO</a><a href="../cal/">📅 JO Calendar</a><a href="../cal/#jobs">💼 채용 공고</a><span aria-current="page">📚 국시 퀘스트</span><a href="../law/">📝 기말고사</a><a href="https://claude.ai/artifact/DDSmnRbtg8X6MHBCGs1o1W">🔤 토익 데일리</a></nav>
+  <nav class="appnav" aria-label="내 사이트 이동"><a href="../">🏠 JO</a><a href="../cal/">📅 JO Calendar</a><a href="../cal/#jobs">💼 채용 공고</a><span aria-current="page">📚 국시 오답 퀘스트</span><a href="../law/">📝 기말고사</a><a href="https://claude.ai/artifact/DDSmnRbtg8X6MHBCGs1o1W">🔤 토익 데일리</a></nav>
   <header class="top">
-    <div class="brand"><b>국시 퀘스트</b><small id="dday"></small></div>
+    <div class="brand"><b>국시 오답 퀘스트</b><small id="dday"></small></div>
     <div class="row"><span class="fire" id="streak">0</span><span class="small muted">일 연속 🔥</span></div>
   </header>
   <nav class="tabs" id="tabs"><button data-tab="home" aria-current="true">오늘</button><button data-tab="cards">카드함</button><button data-tab="settings">설정</button></nav>
@@ -94,6 +94,7 @@ h3.sub{font-size:13.5px;margin:10px 0 4px;color:var(--blue,#2f4b8a);border-left:
   <p class="env" id="env"></p>
 </div>
 
+<script src="demo.js"></script>
 <script>
 "use strict";
 /* ============ 기본 ============ */
@@ -123,10 +124,17 @@ const GEMINI_API_KEYS = () => (cfg.geminiKeys || []).filter(Boolean);
 const fbLink = () => location.origin + location.pathname + "#fb=" + btoa(unescape(encodeURIComponent(cfg.firebase))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
 /* ============ 저장소: 로그인 전엔 이 기기, 로그인하면 Firebase ============ */
-const DATA_K = "gqw.data";
+/* 예시 카드 모드(?demo=1): 저장 칸이 따로이고 Firebase를 켜지 않아 내 카드·기록과 섞이지 않는다 */
+const DEMO = /[?&]demo=1/.test(location.search) && !!window.GQ_DEMO;
+const PASS = 70;   // 통과 = 퀴즈 전부 맞고 설명 70점 이상 (사용자 2026-12-23)
+const DATA_K = DEMO ? "gqw.demo2" : "gqw.data";
 let S = { cards: [], days: {}, settings: { quotaCards: 30 } };
 let user = null, fb = null, fdb = null, saveState = "", authErr = "";
-function localLoad() { const o = lsGet(DATA_K, {}); S.cards = Object.values(o.cards || {}); S.days = o.days || {}; S.settings = Object.assign({ quotaCards: 30 }, o.settings || {}); if (S.settings.quotaCards === 15) S.settings.quotaCards = 30; }
+function localLoad() { if (DEMO) return demoLoad(); const o = lsGet(DATA_K, {}); S.cards = Object.values(o.cards || {}); S.days = o.days || {}; S.settings = Object.assign({ quotaCards: 30 }, o.settings || {}); if (S.settings.quotaCards === 15) S.settings.quotaCards = 30; }
+function demoLoad() {
+  const o = lsGet(DATA_K, {}); S.days = o.days || {}; S.settings = { quotaCards: window.GQ_DEMO.cards.length, reviewQuota: window.GQ_DEMO.cards.length };
+  S.cards = window.GQ_DEMO.cards.map(c => { const old = (o.cards || {})[c.id] || {}; return Object.assign({}, c, { box: old.box || 0, nextReview: old.nextReview || today(), history: old.history || [] }); });
+}
 function localSaveAll() { const cards = {}; S.cards.forEach(c => cards[c.id] = c); lsSet(DATA_K, { cards, days: S.days, settings: S.settings }); }
 const clean = o => JSON.parse(JSON.stringify(o));
 const uref = () => fdb.collection("users").doc(user.uid);
@@ -178,6 +186,7 @@ async function cloudLoad() {
 }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load " + src)); document.head.appendChild(s); }); }
 async function initFirebase() {
+  if (DEMO) return;
   if (!cfg.firebase) return;
   let conf; try { conf = typeof cfg.firebase === "string" ? JSON.parse(cfg.firebase) : cfg.firebase; } catch (e) { authErr = "Firebase 설정값이 JSON 모양이 아니에요."; return; }
   try {
@@ -236,14 +245,14 @@ const todayStudy = () => { const t0 = today(); return S.cards.map(c => ({ c, h: 
 /* ============ 오늘 계획 (사용자 2026-11-21, 2026-11-23 바꿈) ============
    - 요일: 월~목 = 새 카드(모의고사), 금 = 새 주제(빈출), 토·일 = 복습 날(일주일에 2번, 많이).
    - 새 카드 날: 🆕 새 카드를 먼저 보여 준다(6과목 × 5장 = 30장). 복습은 따로 「🔁 복습」 칸에.
-     복습 칸에는 '약한 카드'만 나온다 = 지난번에 퀴즈를 하나라도 틀렸거나 설명이 80점 밑이었던 카드.
-   - '다 맞은 카드'(퀴즈 전부 맞고 설명 80점 이상)는 복습 날(토·일)에만 나온다.
+     복습 칸에는 '약한 카드'만 나온다 = 지난번에 퀴즈를 하나라도 틀렸거나 설명이 70점 밑이었던 카드.
+   - '다 맞은 카드'(퀴즈 전부 맞고 설명 70점 이상)는 복습 날(토·일)에만 나온다.
    - 복습 날: 새 카드 없이 약한 카드 → 다 맞은 카드 순서로 많이(기본 60장).
    - 비슷한 카드는 아래로: 최근 7일 카드·앞에 놓인 카드와 내용이 많이 겹치면 뒤로 보낸다. */
-const PER_SUBJ = 5;
+const PER_SUBJ = DEMO ? 1 : 5;
 const SUBJ6 = ["공중보건학", "피부물리치료", "해부학", "운동학(뉴만)", "전기치료", "심폐"];
 const MUST4 = ["공중보건학", "피부물리치료", "전기치료", "심폐"];
-const dayKind = (d = today()) => { const w = new Date(d + "T12:00:00").getDay(); return (w === 0 || w === 6) ? "review" : w === 5 ? "topic" : "mock"; };
+const dayKind = (d = today()) => { if (DEMO) return "mock"; const w = new Date(d + "T12:00:00").getDay(); return (w === 0 || w === 6) ? "review" : w === 5 ? "topic" : "mock"; };
 const DAY_LABEL = { mock: "🆕 새 카드 날 (월~목 · 모의고사)", topic: "🧩 새 주제 날 (금 · 국시 빈출)", review: "🔁 복습 날 (토·일 · 많이 복습)" };
 const cardText = c => [c.topic, c.concept && String(c.concept).slice(0, 300), (c.keyPoints || []).join(" ")].join(" ");
 const grams = t => { const n = String(t || "").replace(/[\s.,·()\[\]=:\/~\-→]+/g, ""), g = new Set(); for (let i = 0; i < n.length - 1; i++) g.add(n.slice(i, i + 2)); return g; };
@@ -252,8 +261,8 @@ const simOf = (a, b) => { const A = gramsOf(a), B = gramsOf(b); if (!A.size || !
 const SIM_LIMIT = 0.25;   // 실제 카드로 맞춤: 관계없는 카드 ≈0.03, 비슷한 주제 ≈0.3
 const isNewCard = c => !(c.history || []).length;
 const lastRec = c => asArr(c.history).slice(-1)[0];
-// 다 맞은 카드: 마지막 기록에서 퀴즈 전부 맞고 설명 80점 이상
-const isMastered = c => { const r = lastRec(c); if (!r) return false; const [ok, tot] = String(r.quiz || "0/1").split("/").map(Number); return tot > 0 && ok === tot && r.explain != null && r.explain >= 80; };
+// 다 맞은 카드: 마지막 기록에서 퀴즈 전부 맞고 설명 70점 이상, 최종 평가에서 안 틀림
+const isMastered = c => { const r = lastRec(c); if (!r) return false; const [ok, tot] = String(r.quiz || "0/1").split("/").map(Number); return tot > 0 && ok === tot && r.explain != null && r.explain >= PASS && !r.finalMiss; };
 function plan() {
   const t0 = today(), kind = dayKind(t0), wk = addDays(t0, -7);
   const done = todayStudy().map(o => o.c), doneIds = new Set(done.map(c => c.id));
@@ -418,6 +427,7 @@ function renderHeader() {
   $("#streak").textContent = streak();
 }
 function refreshEnv() {
+  if (DEMO) { $("#env").textContent = "예시 카드 " + S.cards.length + "장 · 이 기기에만 저장 · 채점: " + (GEMINI_API_KEYS().length ? "Gemini" : "핵심 낱말 비교"); return; }
   const where = user ? "☁️ 내 계정(" + (user.email || "Google") + ")" : (fb ? "📱 이 기기만 — 설정에서 로그인하면 핸드폰·맥이 같은 기록" : "📱 이 기기만 — 설정에서 Firebase를 연결하세요");
   $("#env").textContent = "저장: " + where + " · 이 기기 카드 " + S.cards.length + "장" + (pending ? " · 보내는 중 " + pending : "") + (cloudStat ? " · " + cloudStat : "") + " · 채점: " + (GEMINI_API_KEYS().length ? "Gemini 키 " + GEMINI_API_KEYS().length + "개" : "키 없음");
 }
@@ -438,30 +448,45 @@ function planList(list) {
   let h = "";
   if (fresh.length || sim.length) h += '<h3 class="sub">📚 오늘 카드 <span class="small muted">' + (fresh.length + sim.length) + '장 · 새 카드 먼저, 새 카드가 없는 과목은 복습 카드로 같이 채움</span></h3><ul class="list">' + fresh.map(row).join("") + "</ul>" +
     (sim.length ? '<p class="small muted" style="margin:6px 0 0">↓ 앞 카드와 비슷해서 뒤로 보낸 새 카드</p><ul class="list">' + sim.map(row).join("") + "</ul>" : "");
-  if (rev.length) h += '<h3 class="sub">🔁 복습 <span class="small muted">' + rev.length + "장 · " + (dayKind() === "review" ? "약한 카드 먼저, 그다음 다 맞은 카드" : "퀴즈를 틀렸거나 설명 80점 밑이었던 카드만") + '</span></h3><ul class="list">' + rev.map(row).join("") + "</ul>";
+  if (rev.length) h += '<h3 class="sub">🔁 복습 <span class="small muted">' + rev.length + "장 · " + (dayKind() === "review" ? "약한 카드 먼저, 그다음 다 맞은 카드" : "퀴즈를 틀렸거나 설명이 70점 밑이거나 채점을 안 받은 카드") + '</span></h3><ul class="list">' + rev.map(row).join("") + "</ul>";
   return h;
+}
+/* 지금까지 통과한 카드(오늘 한 것 말고) — 학습 완료 칸에 접어서 모아 둔다 */
+function allPassed(doneIds) {
+  const old = S.cards.filter(c => !isLaw(c) && !doneIds.has(c.id) && isMastered(c)).sort((a, b) => String(lastRec(b).date).localeCompare(String(lastRec(a).date)));
+  if (!old.length) return "";
+  return '<details><summary class="small">지금까지 통과한 카드 <b>' + old.length + '장</b></summary><ul class="list" style="margin-top:8px">' + old.map(c => '<li><span class="t"><b>' + esc(c.topic) + '</b><span class="small muted">' + esc(grpOf(c)) + " · " + md(lastRec(c).date) + " 통과 · 설명 " + lastRec(c).explain + '점</span></span><button class="btn sm ghost" data-act="study" data-id="' + esc(c.id) + '">다시 보기</button></li>').join("") + "</ul></details>";
+}
+const HOW = '<ol class="small" style="margin:0;padding-left:20px"><li>공부하다 <b>틀린 내용을 정리해</b> Claude에게 주면, 개념 설명과 새로 만든 문제가 담긴 카드로 바꿔 줘요. 이 카드를 사이트에 넣어요.</li><li>개념을 읽고, 비슷하지만 내용이 다른 <b>5지선다 3문제</b>를 풀어요.</li><li>안 보고 <b>말이나 글로 설명</b>하면 Gemini가 점수를 매겨요.</li><li><b>객관식 100점, 설명 70점 이상</b>이면 학습 완료, 하나라도 못 넘으면 복습 카드가 돼요.</li><li>6과목을 5장씩, <b>30장을 끝내면 최종 평가</b>가 열려요. 학습 완료한 카드는 토·일에 다시 복습해요.</li></ol>';
+function introBox() {
+  return '<section class="sheet"><h2>모의고사 오답노트를 대신해요</h2><p style="margin:0">틀린 문제를 옮겨 적는 대신, 다시 풀고 안 보고 설명하면서 진짜 아는지 확인하는 사이트예요.</p>' + (window.GQ_DEMO ? '<div class="row"><a class="btn omr" style="text-decoration:none" href="?demo=1">예시 카드로 시작하기 →</a><span class="small muted">로그인 없이 바로 써 볼 수 있어요</span></div>' : "") + '<h3>이렇게 써요</h3>' + HOW + "</section>";
+}
+function demoTop(met) {
+  return '<div class="notice">🧪 <b>예시 카드로 보는 중이에요.</b> 푸는 순서와 통과 기준은 실제로 쓰는 것과 같아요. 카드는 과목당 1장, 5지선다는 3문제 대신 1문제로 줄였고, ' + (GEMINI_API_KEYS().length ? "" : "설명은 AI 대신 핵심 낱말을 비교해 채점해요. ") + '기록은 이 기기에만 따로 저장돼요.<div class="row" style="margin-top:8px"><a class="btn sm" style="text-decoration:none" href="./">내 카드로 가기</a><button class="btn sm ghost" data-act="demoReset">예시 기록 지우기</button></div></div><section class="sheet"><details' + (S.days[today()] ? "" : " open") + '><summary><b>원래는 이렇게 써요</b></summary><div style="margin-top:8px">' + HOW + "</div></details></section>";
 }
 function viewHome() {
   const t0 = today(), q = quotaFor(t0), x = dayOf(t0), pct = Math.min(100, Math.round(Math.min(x.cardsDone, q) / q * 100)), met = isMet(t0);
   const done = todayStudy(), doneIds = new Set(done.map(o => o.c.id)), before = plan();
   let h = "";
+  h += DEMO ? demoTop(met) : (!S.cards.length ? introBox() : "");
   if (!S.cards.length) h += '<div class="notice">카드가 아직 없어요. <b>설정 → 카드 가져오기</b>에서 Claude가 만든 카드 파일(JSON)을 넣어 주세요.</div>';
-  if (!user) h += '<div class="notice">' + (fb ? "로그인하지 않아 이 기기에만 저장돼요. <b>설정</b>에서 로그인하면 핸드폰·맥이 같은 기록을 봐요." : "아직 Firebase가 연결되지 않아 이 기기에만 저장돼요. <b>설정</b>에서 연결해 주세요.") + "</div>";
-  if (lastDone) h += '<div class="notice ok">✅ 카드 완료: <b>' + esc(lastDone.topic) + "</b> · 퀴즈 " + esc(lastDone.quiz) + " 맞음" + (lastDone.explain != null ? " · 설명 " + lastDone.explain + "점" : "") + " · 다음 복습 " + md(lastDone.next) + '<br><span class="small">' + ({ saved: "☁️ 계정에 저장됨", saving: "☁️ 저장 중…", local: "📱 이 기기에만 저장됨", failed: "⚠ 계정 저장 실패 — 연결되면 다시 보내요" }[saveState] || "") + "</span></div>";
+  if (!user && !DEMO && S.cards.length) h += '<div class="notice">' + (fb ? "로그인하지 않아 이 기기에만 저장돼요. <b>설정</b>에서 로그인하면 핸드폰·맥이 같은 기록을 봐요." : "아직 Firebase가 연결되지 않아 이 기기에만 저장돼요. <b>설정</b>에서 연결해 주세요.") + "</div>";
+  if (lastDone) h += '<div class="notice ok">✅ 카드 완료: <b>' + esc(lastDone.topic) + "</b> · 퀴즈 " + esc(lastDone.quiz) + " 맞음" + (lastDone.explain != null ? " · 설명 " + lastDone.explain + "점" : "") + (lastDone.pass ? " · 통과! 학습 완료에 모았어요" + (DEMO ? "" : "(토·일 복습 날에 다시 나와요)") : " · 복습 카드로 남았어요. 다음 복습 " + md(lastDone.next)) + '<br><span class="small">' + ({ saved: "☁️ 계정에 저장됨", saving: "☁️ 저장 중…", local: "📱 이 기기에만 저장됨", failed: "⚠ 계정 저장 실패 — 연결되면 다시 보내요" }[saveState] || "") + "</span></div>";
+  if (!DEMO && !S.cards.length) return h;
   h += '<section class="sheet"><div class="row" style="justify-content:space-between;align-items:flex-end"><h2>🎯 오늘 할당량</h2><span class="pct' + (met ? " ok" : "") + '">' + pct + '%</span></div><div class="bar' + (met ? " done" : "") + '"><i style="width:' + pct + '%"></i></div><p class="small muted" style="margin:0">' + (met ? "🔥 오늘 할당량 완료! 연속 " + streak() + "일째" : "카드 " + Math.min(x.cardsDone, q) + "/" + q + " — " + (q - x.cardsDone) + "장 더 하면 완료") + (x.reviewDone ? " · 복습 " + x.reviewDone + "문제" : "") + "</p></section>";
-  h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>🧠 오늘 내용 복습 (최대 ' + DRILL_MAX + '문제)</h2>' + (x.drill ? '<span class="chip ok">최고 ' + x.drill.score + "/" + x.drill.total + "</span>" : "") + '</div><p class="small muted" style="margin:0">오늘 공부한 내용으로 Gemini가 <b>처음 보는 문제</b>를 만들어요. 카드 퀴즈·앞서 푼 복습과 같은 문제는 빼요.</p><button class="btn' + (met ? " omr" : "") + '" data-act="drillStart"' + (met ? "" : " disabled") + ">" + (met ? (x.drill ? "다시 풀기 (새 문제)" : "복습 문제 시작") : "🔒 오늘 할당량을 채우면 열려요") + "</button></section>";
+  h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>🏁 최종 평가</h2>' + (x.drill ? '<span class="chip ok">최고 ' + x.drill.score + "/" + x.drill.total + "</span>" : "") + '</div><p class="small muted" style="margin:0">' + (DEMO ? "6과목 카드를 다 풀면 열려요. 예시 카드에서는 미리 넣어 둔 문제 " + window.GQ_DEMO.final.length + "개를 모의고사처럼 풀어요." : "오늘 카드를 다 풀면 열려요. Gemini가 오늘 내용으로 <b>처음 보는 문제</b>를 만들어요(최대 " + DRILL_MAX + "문제).") + ' 답과 해설은 다 풀고 나서 보여 주고, 틀린 내용은 복습 카드로 돌아가요.</p><div class="row"><button class="btn' + (met ? " omr" : "") + '" data-act="drillStart"' + (met ? "" : " disabled") + ">" + (met ? (x.drill ? "다시 풀기" + (DEMO ? "" : " (새 문제)") : "최종 평가 시작") : "🔒 카드 " + Math.max(0, q - x.cardsDone) + "장을 더 풀면 열려요") + "</button>" + (DEMO && !met ? '<button class="btn ghost" data-act="drillPeek">최종 평가 먼저 보기</button>' : "") + "</div></section>";
   const miss = ["공중보건학", "피부물리치료"].filter(k => !S.cards.some(c => !isLaw(c) && grpOf(c) === k));
   if (S.cards.length && miss.length) h += '<div class="notice">' + miss.join("·") + " 카드가 아직 없어요. Claude에게 \"" + miss.join("·") + ' 카드 만들어 줘\"라고 하면 넣어 줘요.</div>';
-  h += '<p class="small muted" style="margin:0">⚖️ 의료관계법규는 <a href="../law/">기말고사 퀘스트</a>(법규)에서 따로 해요.</p>';
+  if (!DEMO) h += '<p class="small muted" style="margin:0">⚖️ 의료관계법규는 <a href="../law/">기말고사 퀘스트</a>(법규)에서 따로 해요.</p>';
   const doneBy = k => done.filter(o => grpOf(o.c) === k).length, revDone = done.filter(o => !isNewCardToday(o.c)).length;
-  h += '<section class="sheet"><h2>' + DAY_LABEL[dayKind(t0)] + '</h2><p class="small muted" style="margin:0">' + (dayKind(t0) === "review" ? "오늘은 새 카드 없이 복습만 많이 해요 (" + quotaFor(t0) + "장). 다 맞은 카드도 여기서 다시 봐요." : "새 카드를 먼저 과목마다 5장씩(30장). 퀴즈 다 맞고 설명 80점 이상인 카드는 토·일 복습 날에만 다시 나와요.") + '</p><div class="row" style="gap:6px;flex-wrap:wrap">' + (dayKind(t0) === "review" ? '<span class="chip">🔁 복습 ' + revDone + "/" + quotaFor(t0) + "</span>" : SUBJ6.map(k => '<span class="chip' + (doneBy(k) >= PER_SUBJ ? " ok" : " mute") + '">' + k + " " + Math.min(doneBy(k), PER_SUBJ) + "/" + PER_SUBJ + "</span>").join("") + '<span class="chip mute">🔁 복습 ' + revDone + "장</span>") + "</div></section>";
+  h += '<section class="sheet"><h2>' + (DEMO ? "🗂 6과목 진행" : DAY_LABEL[dayKind(t0)]) + '</h2><p class="small muted" style="margin:0">' + (DEMO ? "예시 카드는 과목마다 1장이에요. 원래는 과목마다 5장씩 30장을 풀어요." : dayKind(t0) === "review" ? "오늘은 새 카드 없이 복습만 많이 해요 (" + quotaFor(t0) + "장). 다 맞은 카드도 여기서 다시 봐요." : "새 카드를 먼저 과목마다 5장씩(30장). 퀴즈 다 맞고 설명 70점 이상인 카드는 토·일 복습 날에만 다시 나와요.") + '</p><div class="row" style="gap:6px;flex-wrap:wrap">' + (dayKind(t0) === "review" ? '<span class="chip">🔁 복습 ' + revDone + "/" + quotaFor(t0) + "</span>" : SUBJ6.map(k => '<span class="chip' + (doneBy(k) >= PER_SUBJ ? " ok" : " mute") + '">' + k + " " + Math.min(doneBy(k), PER_SUBJ) + "/" + PER_SUBJ + "</span>").join("") + '<span class="chip mute">🔁 복습 ' + revDone + "장</span>") + "</div></section>";
   h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>📖 학습 전</h2><span class="chip mute">' + before.length + "장</span></div>" +
     (before.length ? '<div class="row"><button class="btn omr" data-act="studyNext">이어서 공부하기 →</button></div>' + planList(before) : '<p class="small muted" style="margin:0">' + (S.cards.length ? "오늘 공부할 카드를 다 했어요! 👏" : "카드를 가져오면 여기에 나와요.") + "</p>") + "</section>";
   const cut = (t, n) => { t = String(t || ""); return t.length > n ? t.slice(0, n) + "…" : t; };
   h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>✅ 학습 완료</h2><span class="chip ok">' + done.length + "장</span></div>" +
-    (done.length ? '<ul class="list">' + done.slice().reverse().map(({ c, h: r }) => '<li style="flex-direction:column;align-items:stretch"><div class="row" style="justify-content:space-between"><b>' + esc(c.topic) + '</b><span class="small muted">퀴즈 ' + esc(r.quiz) + " 맞음" + (r.explain != null ? " · 설명 " + r.explain + "점" : "") + "</span></div>" +
+    (done.length ? '<ul class="list">' + done.slice().reverse().map(({ c, h: r }) => '<li style="flex-direction:column;align-items:stretch"><div class="row" style="justify-content:space-between"><b>' + esc(c.topic) + '</b><span class="small muted">퀴즈 ' + esc(r.quiz) + " 맞음" + (r.explain != null ? " · 설명 " + r.explain + "점" : " · 설명 채점 안 받음") + '</span></div><div><span class="chip' + (isMastered(c) ? ' ok">통과' : '">복습 카드로 남음') + "</span></div>" +
       (asArr(r.asked).length ? '<div class="small" style="display:flex;flex-direction:column;gap:2px">' + asArr(r.asked).map(x => '<span style="color:' + (x.ok ? "var(--ok)" : "var(--no)") + '">' + (x.ok ? "✓ " : "✗ ") + esc(cut(x.q, 48)) + "</span>").join("") + "</div>" : "") +
-      '<div class="row" style="justify-content:space-between"><span class="small muted">다음 복습 ' + md(c.nextReview) + '</span><button class="btn sm ghost" data-act="study" data-id="' + esc(c.id) + '">다시 보기</button></div></li>').join("") + "</ul>" : '<p class="small muted" style="margin:0">퀴즈를 채점하면 여기에 낸 문제와 맞았는지가 쌓여요.</p>') + "</section>";
+      '<div class="row" style="justify-content:space-between"><span class="small muted">' + (isMastered(c) ? (DEMO ? "" : "토·일 복습 날에 다시 나와요") : "다음 복습 " + md(c.nextReview)) + '</span><button class="btn sm ghost" data-act="study" data-id="' + esc(c.id) + '">다시 보기</button></div></li>').join("") + "</ul>" : '<p class="small muted" style="margin:0">퀴즈를 채점하면 여기에 낸 문제와 맞았는지가 쌓여요.</p>') + allPassed(doneIds) + "</section>";
   const pool = reviewPool();
   h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>🔁 복습 — 틀린 것만</h2><span class="chip mute">' + pool.reduce((n, o) => n + o.items, 0) + "개</span></div>" +
     (pool.length ? '<ul class="list">' + pool.slice(0, 10).map(({ c, r }) => '<li style="flex-direction:column;align-items:stretch"><b>' + esc(c.topic) + '</b><div class="small" style="display:flex;flex-direction:column;gap:4px">' +
@@ -485,7 +510,7 @@ function viewRun() {
   let h = '<section class="sheet"><div class="row" style="justify-content:space-between"><div><span class="small muted">' + esc(c.subject || "") + "</span><h2>" + esc(c.topic) + '</h2></div><button class="btn ghost" data-act="exitRun">나가기</button></div><div class="steps">' + STEPS.map((s, i) => '<span class="' + (i === run.step && !run.gate ? "on" : i < run.step || (i === run.step && run.gate) ? "past" : "") + '">' + STEP_NAME[s] + "</span>").join("") + "</div>";
   if (run.gate) {
     const nx = STEPS[run.step + 1], qn = (c.quiz || []).length;
-    const desc = { quiz: "객관식 " + qn + "문제예요. 다 고른 뒤 「채점하기」를 누르세요.", explain: "교재를 덮고 소리 내어 설명해요. 「채점 받기」를 누르면 Gemini가 바로 점수와 해설을 알려 줘요." }[nx];
+    const desc = { quiz: "객관식 " + qn + "문제예요. 다 고른 뒤 「채점하기」를 누르세요.", explain: "교재를 덮고 소리 내어 설명해요. 「채점 받기」를 누르면 " + (GEMINI_API_KEYS().length ? "Gemini가 바로 점수와 해설을 알려 줘요." : "핵심 낱말을 비교해 점수를 알려 줘요.") + " 70점 이상이면 통과예요." }[nx];
     return h + '<div class="gate"><div class="small muted">' + (run.step + 1) + " / " + STEPS.length + ' 섹션 끝</div><div class="big">✅ ' + STEP_NAME[cur] + ' 끝!</div><div class="sub">다음 섹션: <b>' + STEP_NAME[nx] + "</b><br>" + esc(desc) + '</div><button class="btn omr" data-act="gateGo">' + STEP_NAME[nx] + " 시작 →</button></div></section>";
   }
   if (c.question) h += '<p class="small muted" style="margin:0">문제: ' + esc(c.question) + (c.answer ? " · 정답 " + esc(c.answer) : "") + "</p>";
@@ -504,11 +529,11 @@ function viewRun() {
     h += '<div class="row" style="justify-content:flex-end">' + voiceBtn() + '</div><div class="sheet" style="padding:12px"><h3>🗣 ' + esc(c.explainPrompt || "이 개념을 30초 안에 소리 내어 설명해 보세요.") + '</h3><p class="small muted" style="margin:0">교재를 보지 말고 면접에서 말하듯 설명하세요. 말한 내용이 아래에 적혀요.</p><div class="row">' + micBtn("explainIn") + '</div><textarea id="explainIn" placeholder="말하거나 직접 써도 돼요.">' + esc(run.explain) + "</textarea></div>";
     if (run.grade) {
       const g = run.grade;
-      h += '<div class="row" style="align-items:flex-end;gap:10px"><span class="score">' + (g.score | 0) + '</span><span class="small muted">/ 100 · Gemini 채점</span>' + (window.speechSynthesis && voiceOn ? '<button class="btn sm" data-act="speakGrade">🔊 다시 듣기</button>' : "") + "</div>" + (g.summary ? '<p class="concept small" style="margin:0">' + esc(g.summary) + "</p>" : "") +
-        (!asArr(g.missing).length && !asArr(g.wrong).length ? '<div class="notice ok">틀리거나 빠뜨린 부분이 없어요 👏</div>' : "") + block("❗ 안 말한 부분 (설명)", g.missing, "warn") + block("✖ 틀리게 말한 부분 (바로잡기)", g.wrong, "no") + (g.better ? '<div class="gb"><h3>이렇게 말하면 더 좋아요</h3><p class="small" style="margin:4px 0 0">' + (run.copyHide ? '<span class="muted">(가려 둠 — 기억해서 써 보세요)</span>' : (run.copyRes ? run.copyRes.html : esc(g.better))) + "</p></div>" + copyBox(g.better) : "") +
-        '<div class="row"><button class="btn omr" data-act="finish">카드 끝내기 → 홈</button><button class="btn ghost" data-act="regrade">다시 채점</button></div>';
+      h += '<div class="row" style="align-items:flex-end;gap:10px"><span class="score">' + (g.score | 0) + '</span><span class="small muted">/ 100 · ' + (g.simple ? "핵심 낱말 비교 (AI 채점 아님)" : "Gemini 채점") + '</span>' + '<span class="chip' + (passNow() ? ' ok">통과' : '">복습 카드로 남음') + '</span>' + (window.speechSynthesis && voiceOn ? '<button class="btn sm" data-act="speakGrade">🔊 다시 듣기</button>' : "") + "</div>" + (g.summary ? '<p class="concept small" style="margin:0">' + esc(g.summary) + "</p>" : "") +
+        (g.simple ? '<div class="notice">낱말이 들어 있는지만 봐서, 뜻을 반대로 말해도 잡아내지 못해요. 아래 모범 설명과 직접 비교해 보세요. 설정에 Gemini 키를 넣으면 AI가 내용까지 보고 채점해요.</div>' : "") + (!g.simple && !asArr(g.missing).length && !asArr(g.wrong).length ? '<div class="notice ok">틀리거나 빠뜨린 부분이 없어요 👏</div>' : "") + block("❗ 안 말한 부분 (설명)", g.missing, "warn") + block("✖ 틀리게 말한 부분 (바로잡기)", g.wrong, "no") + (g.better ? '<div class="gb"><h3>이렇게 말하면 더 좋아요</h3><p class="small" style="margin:4px 0 0">' + (run.copyHide ? '<span class="muted">(가려 둠 — 기억해서 써 보세요)</span>' : (run.copyRes ? run.copyRes.html : esc(g.better))) + "</p></div>" + copyBox(g.better) : "") +
+        '<div class="row"><button class="btn omr" data-act="finish">카드 끝내기 → 홈</button><button class="btn ghost" data-act="regrade">다시 채점</button>' + (DEMO && !g.simple ? '<button class="btn ghost" data-act="copyGrade">📋 채점 결과 복사</button>' : "") + "</div>";
     } else {
-      h += '<div class="row"><button class="btn omr" data-act="grade"' + (run.busy ? " disabled" : "") + ">" + (run.busy ? esc(run.busyMsg || "Gemini가 채점하는 중…") : "✅ 채점 받기") + '</button><button class="btn" data-act="finish">카드 끝내기 (채점 없이)</button></div>';
+      h += '<div class="row"><button class="btn omr" data-act="grade"' + (run.busy ? " disabled" : "") + ">" + (run.busy ? esc(run.busyMsg || "Gemini가 채점하는 중…") : "✅ 채점 받기") + '</button><button class="btn" data-act="finish">채점 없이 끝내기 (복습 카드로 남아요)</button></div>';
     }
     if (run.err) h += '<div class="notice">' + esc(run.err) + "</div>";
   }
@@ -522,9 +547,26 @@ function gradeSpeech(g) {
   (g.wrong || []).forEach(w => { t += " 바로잡을 부분, " + (typeof w === "object" ? (w.said || "") + ". " + (w.fix || "") : w); });
   return t;
 }
+const passNow = () => quizScore() === asArr(run.card.quiz).length && !!run.grade && (run.grade.score | 0) >= PASS;
+/* Gemini 키가 없을 때: 핵심 포인트마다 중요한 낱말이 절반 넘게 들어 있으면 말한 것으로 본다. 뜻이 반대인 것은 못 잡는다(화면에 알림) */
+function simpleGrade(c, said) {
+  const T = cpNorm(said), has = w => T.includes(w) || (w.length >= 3 && T.includes(w.slice(0, -1))) || (w.length >= 4 && T.includes(w.slice(0, -2)));
+  const good = [], missing = [], pts = asArr(c.keyPoints);
+  if (asArr(c.check).length) c.check.forEach(k => {   // 예시 카드: 포인트마다 꼭 나와야 할 말과 비슷한 표현을 정해 둔 것
+    const miss = k.need.filter(g => !g.split("|").some(w => T.includes(w)));
+    if (miss.length) missing.push({ point: k.point, explain: "안 보인 말: " + miss.map(g => g.split("|")[0]).join(", ") }); else good.push({ point: k.point, why: "" });
+  }); else pts.forEach(p => {
+    const ws = String(p).split(/\s+/).map(cpNorm).filter(w => w.length >= 2 && !/다$|^(있는|없는|사람을|곧|보통)$/.test(w));
+    const miss = ws.filter(w => !has(w));
+    if (ws.length && (ws.length - miss.length) / ws.length >= 0.5) good.push({ point: p, why: "" }); else missing.push({ point: p, explain: miss.length ? "안 보인 말: " + miss.join(", ") : "" });
+  });
+  const all = good.length + missing.length;
+  return { simple: true, score: all ? Math.round(good.length / all * 100) : 0, summary: "핵심 " + all + "개 중 " + good.length + "개를 말했어요.", good, missing, wrong: [], better: c.better || pts.join(". ") + "." };
+}
 async function grade() {
   const t = $("#explainIn"); run.explain = t ? t.value.trim() : run.explain;
   if (!run.explain) { run.err = "먼저 말하거나 써 주세요."; return render(); }
+  if (!GEMINI_API_KEYS().length && !window.__fakeGemini) { stopVoice(); run.err = ""; run.grade = simpleGrade(run.card, run.explain); try { recordCard(); } catch (x) {} return render(); }
   unlockSpeech(); stopVoice(); run.busy = true; run.busyMsg = ""; run.err = ""; render();
   const c = run.card;
   const prompt = "너는 한국 물리치료사 국가시험 선생님이다. 학생이 아래 개념을 자기 말로 소리 내어 설명했다(음성 받아쓰기라 맞춤법·띄어쓰기·비슷한 소리 오타는 보지 않는다). 핵심 포인트와 비교해 채점하고 바로 해설한다. 내용이 맞으면 표현이 달라도, 구용어로 말해도 인정한다. 단 explain·fix·better·summary에는 신용어만 쓴다. 한국어로." + TERMS + "\n주제: " + c.topic + "\n개념 해설: " + c.concept + "\n핵심 포인트:\n- " + (c.keyPoints || []).join("\n- ") + "\n질문: " + (c.explainPrompt || "") + "\n\n학생 설명:\n\"\"\"" + run.explain.slice(0, 4000) + "\"\"\"\n\n" +
@@ -570,14 +612,14 @@ function buildEntry() {
 }
 /* 퀴즈를 채점하는 순간 완료로 기록, 설명 채점·끝내기 때 같은 기록을 고친다(중간에 나가도 남는다) */
 function recordCard() {
-  const c = run.card, e = buildEntry(), [ok, tot] = e.quiz.split("/").map(Number), pass = ok === tot && (e.explain == null || e.explain >= 70);
+  const c = run.card, e = buildEntry(), [ok, tot] = e.quiz.split("/").map(Number), pass = ok === tot && e.explain != null && e.explain >= PASS;
   const hist = asArr(c.history).slice(-19);
   if (run.histIdx != null && hist[run.histIdx] && hist[run.histIdx].date === e.date) hist[run.histIdx] = e;
   else { const again = hist.some(r => r && r.date === e.date); hist.push(e); run.histIdx = hist.length - 1; if (!again && !run.counted) { run.counted = true; setDay(e.date, { cardsDone: dayOf(e.date).cardsDone + 1 }); } }
   c.history = hist;
   c.box = pass ? Math.min(run.box0 + 1, INTERVALS.length) : 0;
   c.nextReview = addDays(e.date, pass ? INTERVALS[Math.max(0, c.box - 1)] : 1);
-  lastDone = { topic: c.topic, quiz: e.quiz, explain: e.explain, next: c.nextReview };
+  lastDone = { topic: c.topic, quiz: e.quiz, explain: e.explain, next: c.nextReview, pass };
   cloudPut("card", c.id, c); renderHeader();
 }
 function finishCard() { try { recordCard(); } catch (e) {} stopVoice(); run = null; tab = "home"; renderHeader(); setTab("home"); }
@@ -594,8 +636,8 @@ async function reviewStart() {
   const data = pool.map(({ c, r }) => ({ topic: c.topic, subject: c.subject, concept: String(c.concept || "").slice(0, 900), wrongQuestions: asArr(r.wrongQs).map(w => ({ q: w.q, studentPicked: w.mine, correct: w.right, why: w.why })), missedInExplanation: asArr(r.missed), wronglySaid: asArr(r.wrongSaid) }));
   const prompt = "학생이 틀린 것만으로 한국 물리치료사 국가시험 복습 세션을 만든다. 한국어로. 카드마다 summary = 학생이 틀린 문제·빠뜨린 내용·틀리게 말한 것만 바로잡는 2~3줄 요약(맞힌 내용은 넣지 않는다, 숫자·용어 정확히). q = 그 틀린 부분을 다시 묻는 새 국시형 5지선다 1문제(원래 문제와 다른 표현), choices 5개, answer 0부터, why = 정답 근거와 학생이 헷갈린 함정 1~2문장." + EXAMSTYLE + TERMS + "틀린 것(JSON):\n" + JSON.stringify(data) + '\nJSON 배열만(카드 순서대로): [{"topic":"","summary":"","q":"","choices":["","","","",""],"answer":0,"why":""}]';
   try { const arr = await gemini(prompt, 60000, m => { rev.busyMsg = m; render(); }); rev.items = asArr(arr).filter(x => x && x.q && Array.isArray(x.choices) && x.choices.length >= 4).map(x => ({ topic: String(x.topic || ""), summary: String(x.summary || ""), q: String(x.q), choices: x.choices.map(String), answer: Math.max(0, Math.min(x.choices.length - 1, x.answer | 0)), why: String(x.why || ""), pick: null })); }
-  catch (e) { rev.err = gErr(e) + " 원래 카드 문제로 복습할게요."; }
-  if (!rev.items.length) rev.items = pool.map(({ c, r }) => { const w = asArr(r.wrongQs)[0]; const q = w ? asArr(c.quiz).concat(asArr(c.quiz0)).find(x => x.q === w.q) : asArr(c.quiz)[0]; return q ? { topic: c.topic, summary: [].concat(asArr(r.wrongQs).map(x => "✗ " + x.q + " → " + x.right), asArr(r.missed).map(m => "❗ " + m.point)).join("\n"), q: q.q, choices: asArr(q.choices), answer: q.answer | 0, why: q.why || "", pick: null } : null; }).filter(Boolean);
+  catch (e) { rev.err = DEMO && e && e.code === "nokey" ? "예시 카드에서는 틀렸던 문제로 복습해요." : gErr(e) + " 원래 카드 문제로 복습할게요."; }
+  if (!rev.items.length) rev.items = pool.map(({ c, r }) => { const w = asArr(r.wrongQs)[0]; const q = w ? (w.choices ? w : asArr(c.quiz).concat(asArr(c.quiz0)).find(x => x.q === w.q)) : asArr(c.quiz)[0]; return q ? { topic: c.topic, summary: [].concat(asArr(r.wrongQs).map(x => "✗ " + x.q + " → " + x.right), asArr(r.missed).map(m => "❗ " + m.point)).join("\n"), q: q.q, choices: asArr(q.choices), answer: q.answer | 0, why: q.why || "", pick: null } : null; }).filter(Boolean);
   rev.busy = false; render();
 }
 function viewReview() {
@@ -607,7 +649,7 @@ function viewReview() {
     (it.pick != null ? '<div class="why">' + (it.pick === it.answer ? "정답! " : "정답은 " + (it.answer + 1) + "번. ") + esc(it.why) + '</div><div class="row"><button class="btn primary" data-act="revNext">' + (rev.i + 1 < rev.items.length ? "다음 →" : "복습 끝내기") + "</button></div>" : "") + "</div></section>";
 }
 
-/* ============ 오늘 내용 복습 30문제 (할당량 채우면) ============ */
+/* ============ 최종 평가 (할당량 채우면) — 답은 다 풀고 나서 보여 주고, 틀린 내용은 복습 카드로 돌린다 ============ */
 const DRILL_MAX = 50, DRILL_PER_CARD = 3, DRILL_CHUNK = 4;   // 최대 50문제(그 이하 OK), 카드당 3문제, 4장씩 나눠 만든다
 let drill = null;
 const drillTarget = n => Math.min(DRILL_MAX, Math.max(5, n * DRILL_PER_CARD));
@@ -643,6 +685,7 @@ function drillRemember(items) {
   setDay(t, { qs: asArr(dayOf(t).qs).concat(add.map(x => ({ q: x.q, r: x.right }))).slice(-200) });   // 계정에도 저장 → 다른 기기도 같은 문제를 안 냄
 }
 async function drillStart() {
+  if (DEMO) { drill = { items: window.GQ_DEMO.final.map(x => Object.assign({}, x, { pick: null })), i: 0, right: 0, busy: false, err: "", done: false, target: 0 }; render(); window.scrollTo(0, 0); return; }
   const cards = todayStudy().map(o => o.c); if (!cards.length) return;
   const target = drillTarget(cards.length);
   drill = { items: [], i: 0, right: 0, busy: true, err: "", done: false, busyMsg: "", target }; render(); window.scrollTo(0, 0);
@@ -656,18 +699,19 @@ async function drillStart() {
   for (let gi = 0; gi < groups.length && drill && drill.items.length < target; gi++) {
     const grp = groups[gi], want = Math.min(per, target - drill.items.length);
     const asked = [].concat(...grp.map(c => cardAsked(c).map(o => o.q))).concat(drillSeen().map(o => o.q).slice(-40));
-    const data = grp.map(c => ({ subject: c.subject, topic: c.topic, concept: String(c.concept || "").slice(0, 1200), keyPoints: asArr(c.keyPoints) }));
+    const data = grp.map((c, n) => ({ card: n, subject: c.subject, topic: c.topic, concept: String(c.concept || "").slice(0, 1200), keyPoints: asArr(c.keyPoints) }));
     const prompt = "학생이 오늘 공부한 카드들이다. 이 내용으로 한국 물리치료사 국가시험형 5지선다 " + (want + 2) + "문제를 새로 만든다. 한국어로.\n" +
       "가장 중요한 규칙: alreadyAsked에 있는 문제와 같은 문제를 절대 내지 않는다. 문장만 바꾼 문제, 같은 것을 묻고 정답이 같은 문제, 보기만 섞은 문제도 같은 문제로 본다. 학생이 외워서 풀 수 없게, 같은 개념이라도 다른 점을 묻는다: 정의 ↔ 예시 바꾸기, 숫자·기준, 짝짓기, 임상 사례(환자 상황 제시), 옳지 않은 것 고르기, 두 개념 비교, 원인 ↔ 결과 뒤집기. 정답도 alreadyAsked와 다른 보기가 되게 한다.\n" +
       "카드마다 고르게 나눈다. 숫자·용어는 concept·keyPoints에 근거해 정확히, 지어내지 않는다. choices 5개, answer 0부터, why = 정답 근거와 오답 함정 1~2문장." + EXAMSTYLE + TERMS +
-      "alreadyAsked(내면 안 되는 문제):\n- " + asked.slice(0, 80).join("\n- ") + "\n\n오늘 카드(JSON):\n" + JSON.stringify(data) + '\nJSON 배열만: [{"topic":"","q":"","choices":["","","","",""],"answer":0,"why":""}]';
+      "alreadyAsked(내면 안 되는 문제):\n- " + asked.slice(0, 80).join("\n- ") + "\n\n오늘 카드(JSON):\n" + JSON.stringify(data) + '\ncard = 문제를 만든 카드의 번호(위 card 값). JSON 배열만: [{"card":0,"topic":"","q":"","choices":["","","","",""],"answer":0,"why":""}]';
     drill.busyMsg = "새 문제 만드는 중… (" + (gi + 1) + " / " + groups.length + " 묶음, 지금 " + drill.items.length + "문제)"; render();
     try {
       const arr = await gemini(prompt, 90000, m => { if (drill) { drill.busyMsg = m; render(); } }, 0.9);
       if (!drill) return;
       asArr(arr).forEach(x => {
         if (!x || !x.q || !Array.isArray(x.choices) || x.choices.length < 4 || drill.items.length >= target) return;
-        const it = { topic: String(x.topic || ""), q: String(x.q), choices: x.choices.map(String), answer: Math.max(0, Math.min(x.choices.length - 1, x.answer | 0)), why: String(x.why || ""), pick: null };
+        const src = grp.find(c => c.topic === String(x.topic || "")) || (Number.isInteger(x.card) ? grp[x.card] : null);
+        const it = { cardId: src ? src.id : "", topic: src ? src.topic : String(x.topic || ""), q: String(x.q), choices: x.choices.map(String), answer: Math.max(0, Math.min(x.choices.length - 1, x.answer | 0)), why: String(x.why || ""), pick: null };
         if (isRepeat(it, seen)) return;                                    // 이미 낸 문제·이번에 낸 문제와 같으면 버림
         seen.push({ q: it.q, choices: it.choices, right: qNorm(it.choices[it.answer]) });
         drill.items.push(it);
@@ -680,15 +724,26 @@ async function drillStart() {
   else if (drill.items.length < target && fails) drill.err = "일부만 만들었어요 (" + drill.items.length + "문제). 같은 문제는 빼고 냈어요.";
   drill.busy = false; render();
 }
+/* 최종 평가 제출: 틀린 문제의 카드는 통과를 풀고 다음 날 복습 카드로 돌린다 */
+function drillFinish() {
+  const d = drill, wrong = {}; d.right = d.items.filter(it => it.pick === it.answer).length; d.done = true; d.back = 0;
+  d.items.filter(it => it.pick !== it.answer && it.cardId).forEach(it => (wrong[it.cardId] = wrong[it.cardId] || []).push(it));
+  Object.keys(wrong).forEach(id => {
+    const c = S.cards.find(x => x.id === id), r = c && lastRec(c); if (!r) return;   // 아직 안 푼 카드는 새 카드로 그대로 둔다
+    const have = new Set(asArr(r.wrongQs).map(w => w.q));
+    r.wrongQs = asArr(r.wrongQs).concat(wrong[id].filter(it => !have.has(it.q)).map(it => ({ q: it.q, mine: String(it.choices[it.pick] || "안 고름"), right: String(it.choices[it.answer]), why: it.why, choices: it.choices, answer: it.answer })));
+    r.finalMiss = true; c.box = 0; c.nextReview = addDays(today(), 1); d.back++; cloudPut("card", c.id, c);
+  });
+  const x = dayOf(today()); if (!x.drill || d.right >= (x.drill.score || 0)) setDay(today(), { drill: { score: d.right, total: d.items.length } });
+}
 function viewDrill() {
   const d = drill;
-  if (d.busy) return '<section class="sheet"><h2>🧠 오늘 내용 복습 준비 중…</h2>' + (d.busyMsg ? '<p class="small">' + esc(d.busyMsg) + "</p>" : "") + '<p class="small muted">Gemini가 오늘 공부한 내용으로 <b>처음 보는 문제</b> ' + (d.target || "") + "개를 만들고 있어요. 이미 푼 문제와 같은 건 빼요. (1~2분)</p></section>";
-  if (!d.items.length) return '<section class="sheet"><h2>🧠 오늘 내용 복습</h2><div class="notice">' + esc(d.err || "새 문제를 만들지 못했어요.") + '</div><div class="row"><button class="btn primary" data-act="drillStart">다시 만들기</button><button class="btn ghost" data-act="drillExit">홈으로</button></div></section>';
-  if (d.done) { const wr = d.items.filter(it => it.pick != null && it.pick !== it.answer); return '<section class="sheet"><div class="gate"><div class="big">🧠 오늘 복습 끝!</div><div class="sub">' + d.right + " / " + d.items.length + ' 맞음</div></div>' + (wr.length ? '<h3>틀린 것 ' + wr.length + '개</h3><ul class="list">' + wr.map(it => '<li style="flex-direction:column;align-items:stretch"><span class="small muted">' + esc(it.topic) + "</span><b>" + esc(it.q) + '</b><span class="small">정답: ' + esc(it.choices[it.answer]) + " — " + esc(it.why) + "</span></li>").join("") + "</ul>" : "") + '<div class="row"><button class="btn omr" data-act="drillExit">🏠 홈으로</button></div></section>'; }
-  const it = d.items[d.i];
-  return '<section class="sheet"><div class="row" style="justify-content:space-between"><span class="chip">🧠 ' + (d.i + 1) + " / " + d.items.length + '</span><button class="btn ghost" data-act="drillExit">나가기</button></div>' + (d.err ? '<div class="notice">' + esc(d.err) + "</div>" : "") + '<span class="small muted">' + esc(it.topic) + '</span><div class="q"><p>' + esc(it.q) + '</p><div class="opts">' +
-    it.choices.map((ch, ci) => { let cls = "opt"; if (it.pick != null) { if (ci === it.answer) cls += " right"; else if (ci === it.pick) cls += " wrong"; } return '<button class="' + cls + '" data-act="drillPick" data-c="' + ci + '"' + (it.pick != null ? " disabled" : "") + '><span class="bub">' + (ci + 1) + "</span><span>" + esc(ch) + "</span></button>"; }).join("") + "</div>" +
-    (it.pick != null ? '<div class="why">' + (it.pick === it.answer ? "정답! " : "정답은 " + (it.answer + 1) + "번. ") + esc(it.why) + '</div><div class="row"><button class="btn primary" data-act="drillNext">' + (d.i + 1 < d.items.length ? "다음 →" : "결과 보기") + "</button></div>" : "") + "</div></section>";
+  if (d.busy) return '<section class="sheet"><h2>🏁 최종 평가 준비 중…</h2>' + (d.busyMsg ? '<p class="small">' + esc(d.busyMsg) + "</p>" : "") + '<p class="small muted">Gemini가 오늘 공부한 내용으로 <b>처음 보는 문제</b> ' + (d.target || "") + "개를 만들고 있어요. 이미 푼 문제와 같은 건 빼요. (1~2분)</p></section>";
+  if (!d.items.length) return '<section class="sheet"><h2>🏁 최종 평가</h2><div class="notice">' + esc(d.err || "새 문제를 만들지 못했어요.") + '</div><div class="row"><button class="btn primary" data-act="drillStart">다시 만들기</button><button class="btn ghost" data-act="drillExit">홈으로</button></div></section>';
+  if (d.done) return '<section class="sheet"><div class="gate"><div class="big">🏁 최종 평가 끝!</div><div class="sub">' + d.right + " / " + d.items.length + " 맞음" + (d.back ? "<br>틀린 내용이 있는 카드 " + d.back + "장을 복습 카드로 돌려놨어요." : "") + '</div></div><ul class="list">' + d.items.map((it, n) => { const ok = it.pick === it.answer; return '<li style="flex-direction:column;align-items:stretch"><span class="small muted">' + esc(it.topic) + "</span><b>" + (ok ? '<span style="color:var(--ok)">✓</span> ' : '<span style="color:var(--no)">✗</span> ') + (n + 1) + ". " + esc(it.q) + "</b>" + (ok ? "" : '<span class="small">내가 고른 답: ' + esc(it.choices[it.pick]) + "</span>") + '<span class="small">정답: <b>' + esc(it.choices[it.answer]) + "</b> — " + esc(it.why) + "</span></li>"; }).join("") + '</ul><div class="row"><button class="btn omr" data-act="drillExit">🏠 홈으로</button></div></section>';
+  const it = d.items[d.i], last = d.i + 1 >= d.items.length;
+  return '<section class="sheet"><div class="row" style="justify-content:space-between"><span class="chip">🏁 ' + (d.i + 1) + " / " + d.items.length + '</span><button class="btn ghost" data-act="drillExit">그만두기</button></div>' + (d.err ? '<div class="notice">' + esc(d.err) + "</div>" : "") + '<div class="q"><p>' + (d.i + 1) + ". " + esc(it.q) + '</p><div class="opts">' +
+    it.choices.map((ch, ci) => '<button class="opt" data-act="drillPick" data-c="' + ci + '" aria-pressed="' + (it.pick === ci) + '"><span class="bub">' + (ci + 1) + "</span><span>" + esc(ch) + "</span></button>").join("") + '</div></div><div class="row"><button class="btn" data-act="drillPrev"' + (d.i ? "" : " disabled") + '>← 이전</button><button class="btn ' + (last ? "omr" : "primary") + '" data-act="drillNext"' + (it.pick == null ? " disabled" : "") + ">" + (last ? "제출하고 채점하기" : "다음 →") + "</button></div></section>";
 }
 
 /* ============ 복습 카드 퀴즈 자동 새로 만들기 ============
@@ -742,6 +797,7 @@ function viewCards() {
 
 /* ============ 설정 ============ */
 function viewSettings() {
+  if (DEMO) return '<section class="sheet"><h2>설정</h2><p style="margin:0">예시 카드에서는 설정할 것이 없어요. 카드 가져오기, 로그인, Gemini 키는 내 카드 화면의 설정에 있어요.</p><div class="row"><a class="btn primary" style="text-decoration:none" href="./">내 카드로 가기</a></div></section>';
   const fbBox = !cfg.firebase
     ? '<p class="small muted" style="margin:0">Firebase 콘솔의 웹 앱 설정값(<code>{ apiKey, authDomain, projectId, … }</code>)을 붙여 넣으면 로그인·동기화가 켜져요. 방법은 볼트의 「국시 퀘스트 웹 Firebase 설정」 문서를 보세요.</p><textarea id="fbConf" style="min-height:90px;font-family:var(--mono);font-size:12px" placeholder=\'{"apiKey":"…","authDomain":"….firebaseapp.com","projectId":"…","appId":"…"}\'></textarea><div class="row"><button class="btn primary" data-act="saveFb">Firebase 연결</button></div>'
     : (user ? '<p style="margin:0">☁️ 로그인: <b>' + esc(user.email || "Google 계정") + '</b></p><p class="small" style="margin:0">' + esc(cloudStat || "") + '</p><div class="row"><button class="btn primary" data-act="cloudCheck">계정 저장 시험 · 카드 올리기</button><button class="btn" data-act="signOut">로그아웃</button></div>'
@@ -803,8 +859,12 @@ document.addEventListener("click", async e => {
   if (a === "revStart") return reviewStart();
   if (a === "voice") return toggleVoice();
   if (a === "drillStart") { if (isMet(today())) drillStart(); return; }
-  if (a === "drillPick") { const it = drill.items[drill.i]; if (it.pick == null) { it.pick = +b.dataset.c; if (it.pick === it.answer) drill.right++; } return render(); }
-  if (a === "drillNext") { drill.i++; if (drill.i >= drill.items.length) { drill.done = true; const x = dayOf(today()); if (!x.drill || drill.right >= (x.drill.score || 0)) setDay(today(), { drill: { score: drill.right, total: drill.items.length } }); } render(); window.scrollTo(0, 0); return; }
+  if (a === "drillPeek") return drillStart();
+  if (a === "drillPick") { drill.items[drill.i].pick = +b.dataset.c; return render(); }
+  if (a === "drillPrev") { if (drill.i) drill.i--; render(); window.scrollTo(0, 0); return; }
+  if (a === "demoReset") { if (!DEMO) return; try { localStorage.removeItem(DATA_K); } catch (x) {} lastDone = null; localLoad(); renderHeader(); return render(); }
+  if (a === "copyGrade") { const g = run.grade; try { await navigator.clipboard.writeText(JSON.stringify({ topic: run.card.topic, said: run.explain, grade: g, model: cfg.model, date: today() }, null, 1)); b.textContent = "✅ 복사했어요"; } catch (x) { b.textContent = "복사가 막혔어요"; } return; }
+  if (a === "drillNext") { if (drill.items[drill.i].pick == null) return; if (drill.i + 1 >= drill.items.length) drillFinish(); else drill.i++; render(); window.scrollTo(0, 0); return; }
   if (a === "drillExit") { drill = null; return render(); }
   if (a === "revPick") { const it = rev.items[rev.i]; if (it.pick == null) { it.pick = +b.dataset.c; if (it.pick === it.answer) rev.right++; } return render(); }
   if (a === "revNext") { rev.i++; if (rev.i >= rev.items.length) { rev.done = true; setDay(today(), { reviewDone: dayOf(today()).reviewDone + rev.items.length }); } render(); window.scrollTo(0, 0); return; }

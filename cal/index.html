@@ -61,7 +61,7 @@ ul.jobs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
 </head>
 <body>
 <div class="page">
-  <nav class="appnav"><a href="../">🏠 JO</a><span aria-current="page">📅 JO Calendar</span><a href="../gq/">📚 국시 퀘스트</a><a href="../law/">📝 기말고사</a><a href="https://claude.ai/artifact/DDSmnRbtg8X6MHBCGs1o1W">🔤 토익 데일리</a></nav>
+  <nav class="appnav"><a href="../">🏠 JO</a><span aria-current="page">📅 JO Calendar</span><a href="../gq/">📚 국시 오답 퀘스트</a><a href="../law/">📝 기말고사</a><a href="https://claude.ai/artifact/DDSmnRbtg8X6MHBCGs1o1W">🔤 토익 데일리</a></nav>
   <header class="top"><div class="brand"><h1>JO Calendar</h1><span id="chips" class="row" style="flex-wrap:wrap"></span></div><div class="row"><span class="small muted" id="wk"></span><a class="btn sm" href="#jobsCard">💼 채용 공고</a><button class="btn sm" data-act="refresh">새로고침</button></div></header>
   <div id="connect" class="card hidden"></div>
   <div class="grid" id="main">
@@ -74,7 +74,7 @@ ul.jobs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
     </div>
     <div class="col">
       <section class="card"><h3 id="todayLab">오늘 순위</h3><ol class="rank" id="todayRank"></ol><h3>이번 주 순위</h3><ol class="rank" id="weekRank"></ol></section>
-      <section class="card"><h2>📈 국시 진행도</h2><div id="prog" class="small muted">국시 퀘스트에 로그인돼 있으면 오늘 카드 수가 보여요.</div></section>
+      <section class="card"><h2>📈 국시 진행도</h2><div id="prog" class="small muted">국시 오답 퀘스트에 로그인돼 있으면 오늘 카드 수가 보여요.</div></section>
 
       <section class="card" id="jobsCard"><h2>💼 채용 공고 <span class="small muted" id="jobAt"></span></h2>
         <p class="small muted" style="margin:0">매일 저녁 Claude가 사람인·메디잡·굿잡피티에서 찾아 올려요(신입·경력무관, 서울·인천·부천·안산·시흥·김포·수원). 마감 지난 공고는 안 보여요.</p>
@@ -101,7 +101,7 @@ const monday = s => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate()
 const EXAM = "2026-12-13", FINALS = [["2026-11-30", "법규", "의료관계법규 기말"], ["2026-12-08", "임상·ADL", "임상의사결정·ADL 기말"], ["2026-12-17", "스포츠·마사지", "스포츠손상·치료적 마사지 기말"]], W0 = monday(today()), W6 = addDays(W0, 6);
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-/* 같은 사이트의 국시 퀘스트와 Firebase 설정·로그인을 같이 쓴다. 저장: users/{uid}/calTasks/{id} */
+/* 같은 사이트의 국시 오답 퀘스트와 Firebase 설정·로그인을 같이 쓴다. 저장: users/{uid}/calTasks/{id} */
 let cfg = lsGet("gqw.cfg", {}), fb = null, fdb = null, user = null, T = lsGet("cal.tasks", []), viewM = today().slice(0, 7), err = "", saveState = "";
 const clean = o => JSON.parse(JSON.stringify(o)), saveLocal = () => lsSet("cal.tasks", T);
 const col = () => fdb.collection("users").doc(user.uid).collection("calTasks");
@@ -155,7 +155,7 @@ async function loadProg() {
   try {
     const d = await fdb.collection("users").doc(user.uid).collection("days").doc(today()).get(), u = await fdb.collection("users").doc(user.uid).get();
     const x = d.exists ? d.data() : {}, q = (u.exists && u.data().settings && u.data().settings.quotaCards) || 15, n = x.cardsDone || 0, pct = Math.min(100, Math.round(n / q * 100));
-    $("#prog").innerHTML = '<div class="row" style="justify-content:space-between"><b>오늘 카드 ' + n + " / " + q + '</b><span class="small muted">' + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>' + (x.reviewDone ? '<div class="small muted">복습 ' + x.reviewDone + "문제</div>" : "") + '<a class="small" href="../gq/">국시 퀘스트 열기 →</a>';
+    $("#prog").innerHTML = '<div class="row" style="justify-content:space-between"><b>오늘 카드 ' + n + " / " + q + '</b><span class="small muted">' + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>' + (x.reviewDone ? '<div class="small muted">복습 ' + x.reviewDone + "문제</div>" : "") + '<a class="small" href="../gq/">국시 오답 퀘스트 열기 →</a>';
   } catch (e) {}
 }
 function li(t) {
@@ -169,7 +169,7 @@ function render() {
     FINALS.filter(f => f[0] >= t0).map(f => { const k = diff(t0, f[0]); return '<span class="chip' + (k <= 7 ? " red" : "") + '" title="' + f[2] + " " + md(f[0]) + '">' + f[1] + " " + (k ? "D-" + k : "D-DAY") + "</span>"; }).join("");
   $("#wk").textContent = "이번 주 " + md(W0) + "~" + md(W6) + " · 오늘 " + md(t0) + "(" + dow(t0) + ")";
   const c = $("#connect");
-  if (!user) { c.classList.remove("hidden"); c.innerHTML = '<p class="small" style="margin:0">' + (cfg.firebase ? "로그인하면 핸드폰·맥이 같은 할 일을 봐요. 국시 퀘스트 설정에서 로그인한 계정을 같이 써요." : "국시 퀘스트 설정에서 Firebase 연결·로그인을 먼저 해 주세요(같은 설정을 써요).") + ' <a href="../gq/">국시 퀘스트 설정 열기 →</a></p>' + (err ? '<div class="err">' + esc(err) + "</div>" : ""); }
+  if (!user) { c.classList.remove("hidden"); c.innerHTML = '<p class="small" style="margin:0">' + (cfg.firebase ? "로그인하면 핸드폰·맥이 같은 할 일을 봐요. 국시 오답 퀘스트 설정에서 로그인한 계정을 같이 써요." : "국시 오답 퀘스트 설정에서 Firebase 연결·로그인을 먼저 해 주세요(같은 설정을 써요).") + ' <a href="../gq/">국시 오답 퀘스트 설정 열기 →</a></p>' + (err ? '<div class="err">' + esc(err) + "</div>" : ""); }
   else c.classList.add("hidden");
   const wk = open().filter(t => !t.day || t.day <= W6 || (t.due && t.due <= W6)).sort(byP);
   $("#week").innerHTML = wk.length ? wk.map(li).join("") : '<li class="small muted" style="grid-template-columns:1fr">이번 주 할 일이 없어요.</li>';
