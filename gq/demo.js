@@ -57,7 +57,19 @@ window.GQ_DEMO = {
      ]
     }
    ],
-   "better": "에르브마비는 위쪽 신경줄기 C5·C6 손상으로, 팔이 안쪽으로 돌고 팔꿉은 펴지고 아래팔은 엎쳐진 자세가 됩니다. 클룸프케마비는 아래쪽 C8·T1 손상으로, 손의 작은 근육이 마비되어 갈퀴손이 됩니다."
+   "better": "에르브마비는 위쪽 신경줄기 C5·C6 손상으로, 팔이 안쪽으로 돌고 팔꿉은 펴지고 아래팔은 엎쳐진 자세가 됩니다. 클룸프케마비는 아래쪽 C8·T1 손상으로, 손의 작은 근육이 마비되어 갈퀴손이 됩니다.",
+   "refs": [
+    {
+     "for": "에르브마비·클룸프케마비의 신경뿌리와 자세",
+     "name": "MSD 매뉴얼 전문가용 「Birth Injuries」",
+     "url": "https://www.msdmanuals.com/professional/pediatrics/perinatal-problems/birth-injuries"
+    },
+    {
+     "for": "클룸프케마비의 갈퀴손",
+     "name": "GPnotebook 「Klumpke's palsy」",
+     "url": "https://gpnotebook.com/pages/respiratory-and-chest-medicine/klumpkes-palsy"
+    }
+   ]
   },
   {
    "id": "demo_cardio",
@@ -113,7 +125,19 @@ window.GQ_DEMO = {
      ]
     }
    ],
-   "better": "기립저혈압은 일어선 뒤 3분 안에 수축기혈압이 20 mmHg 이상, 또는 이완기혈압이 10 mmHg 이상 떨어지는 것입니다. 오래 누워 있던 환자나 척수손상 환자에게 잘 생깁니다. 기립저혈압은 눕히고 다리를 올리지만, 자율신경반사부전은 혈압이 갑자기 오르므로 앉혀야 합니다."
+   "better": "기립저혈압은 일어선 뒤 3분 안에 수축기혈압이 20 mmHg 이상, 또는 이완기혈압이 10 mmHg 이상 떨어지는 것입니다. 오래 누워 있던 환자나 척수손상 환자에게 잘 생깁니다. 기립저혈압은 눕히고 다리를 올리지만, 자율신경반사부전은 혈압이 갑자기 오르므로 앉혀야 합니다.",
+   "refs": [
+    {
+     "for": "3분 안 20/10 mmHg 기준",
+     "name": "MSD 매뉴얼 전문가용 「Orthostatic Hypotension」",
+     "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/symptoms-of-cardiovascular-disorders/orthostatic-hypotension"
+    },
+    {
+     "for": "복대·압박스타킹·기울기침대",
+     "name": "호주 퀸즐랜드 척수손상센터",
+     "url": "https://qscis.health.qld.gov.au/resources/cardiovascular/orthostatic-hypotension-management/"
+    }
+   ]
   },
   {
    "id": "demo_health",
@@ -170,7 +194,28 @@ window.GQ_DEMO = {
      ]
     }
    ],
-   "better": "수인성 감염병은 환자가 폭발적으로 생기고, 환자 발생 지역이 급수 지역과 일치합니다. 장티푸스는 오래 계속되는 고열과 장미반점이 특징이고, 콜레라는 쌀뜨물 같은 심한 물설사로 탈수가 빨리 옵니다."
+   "better": "수인성 감염병은 환자가 폭발적으로 생기고, 환자 발생 지역이 급수 지역과 일치합니다. 장티푸스는 오래 계속되는 고열과 장미반점이 특징이고, 콜레라는 쌀뜨물 같은 심한 물설사로 탈수가 빨리 옵니다.",
+   "refs": [
+    {
+     "for": "수인성 감염병의 유행 특성",
+     "name": "제53회 물리치료사 국가시험 1교시 54번과 국시원 최종답안"
+    },
+    {
+     "for": "수인성 감염병의 종류",
+     "name": "질병관리청 「수인성·식품매개 감염병」",
+     "url": "https://www.kdca.go.kr/kdca/3245/subview.do"
+    },
+    {
+     "for": "장티푸스의 장미반점과 보균자",
+     "name": "MSD 매뉴얼 「장티푸스성 열병」",
+     "url": "https://www.msdmanuals.com/ko/home/%EA%B0%90%EC%97%BC/%EB%B0%95%ED%85%8C%EB%A6%AC%EC%95%84-%EA%B0%90%EC%97%BC-%EA%B7%B8%EB%9E%A8-%EC%9D%8C%EC%84%B1-%EB%B0%95%ED%85%8C%EB%A6%AC%EC%95%84/%EC%9E%A5%ED%8B%B0%ED%91%B8%EC%8A%A4%EC%84%B1-%EC%97%B4%EB%B3%91"
+    },
+    {
+     "for": "콜레라의 설사와 수액 보충",
+     "name": "미국 CDC 「Cholera」",
+     "url": "https://www.cdc.gov/yellow-book/hcp/travel-associated-infections-diseases/cholera.html"
+    }
+   ]
   },
   {
    "id": "demo_kine",
@@ -236,7 +281,14 @@ window.GQ_DEMO = {
      ]
     }
    ],
-   "better": "1종 지레는 받침점이 가운데 있고 머리 균형이 예입니다. 2종 지레는 저항이 가운데 있어 힘에서 이득이 있고 발뒤꿈치 들기가 예입니다. 3종 지레는 힘이 가운데 있어 속도와 운동범위에서 이득이 있고 팔꿉관절 굽히기가 예입니다."
+   "better": "1종 지레는 받침점이 가운데 있고 머리 균형이 예입니다. 2종 지레는 저항이 가운데 있어 힘에서 이득이 있고 발뒤꿈치 들기가 예입니다. 3종 지레는 힘이 가운데 있어 속도와 운동범위에서 이득이 있고 팔꿉관절 굽히기가 예입니다.",
+   "refs": [
+    {
+     "for": "1종·2종·3종 지레의 예",
+     "name": "Human Kinetics 「Understand how levers work」",
+     "url": "https://us.humankinetics.com/blogs/excerpt/understand-how-levers-work-with-your-workout"
+    }
+   ]
   },
   {
    "id": "demo_skin",
@@ -296,7 +348,19 @@ window.GQ_DEMO = {
      ]
     }
    ],
-   "better": "1단계는 피부는 온전하지만 눌러도 하얘지지 않는 홍반이 있습니다. 2단계는 진피가 드러나는 부분층 피부 손실입니다. 3단계는 전층 피부 손실로 피부밑지방이 보일 수 있고, 4단계는 근육·힘줄·뼈가 드러납니다."
+   "better": "1단계는 피부는 온전하지만 눌러도 하얘지지 않는 홍반이 있습니다. 2단계는 진피가 드러나는 부분층 피부 손실입니다. 3단계는 전층 피부 손실로 피부밑지방이 보일 수 있고, 4단계는 근육·힘줄·뼈가 드러납니다.",
+   "refs": [
+    {
+     "for": "욕창 단계와 2시간마다 체위 변경",
+     "name": "질병관리청 국가건강정보포털 「욕창」",
+     "url": "https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6587"
+    },
+    {
+     "for": "1~4단계와 미분류의 정의",
+     "name": "국제 욕창 자문위원회(NPIAP) 단계 포스터",
+     "url": "https://www.vumc.org/pip/sites/default/files/NPIAP-Staging-Poster.pdf"
+    }
+   ]
   },
   {
    "id": "demo_elec",
@@ -346,7 +410,19 @@ window.GQ_DEMO = {
      ]
     }
    ],
-   "better": "이온이동법은 같은 전하끼리 밀어내는 성질을 이용합니다. 그래서 음이온 약물은 음극 아래에, 양이온 약물은 양극 아래에 둡니다."
+   "better": "이온이동법은 같은 전하끼리 밀어내는 성질을 이용합니다. 그래서 음이온 약물은 음극 아래에, 양이온 약물은 양극 아래에 둡니다.",
+   "refs": [
+    {
+     "for": "초산·덱사메타손은 음극, 리도카인은 양극",
+     "name": "미국 국립의학도서관 논문 PMC2557054",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2557054"
+    },
+    {
+     "for": "요오드화칼륨은 음극",
+     "name": "미국 국립의학도서관 논문 PMC10211204",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10211204/"
+    }
+   ]
   }
  ],
  "final": [

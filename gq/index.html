@@ -112,13 +112,16 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 /* 설정: 이 기기에만 저장 (Gemini 키·Firebase 설정값은 GitHub에 올라가지 않는다) */
 const CFG_K = "gqw.cfg";
-let cfg = Object.assign({ geminiKeys: [], model: "gemini-2.5-flash", firebase: "" }, lsGet(CFG_K, {}));
+let cfg = Object.assign({ geminiKeys: [], model: "gemini-3.5-flash-lite", firebase: "" }, lsGet(CFG_K, {}));
 /* 예전 설정(키 1개 geminiKey) → 키 목록 geminiKeys 로 옮긴다 */
 if (!Array.isArray(cfg.geminiKeys)) cfg.geminiKeys = [];
 if (cfg.geminiKey) { if (!cfg.geminiKeys.includes(cfg.geminiKey)) cfg.geminiKeys.unshift(cfg.geminiKey); delete cfg.geminiKey; }
+/* gemini-2.5-flash는 2026-12-01부터 gemini-3.5-flash-lite로 연결된다 */
+if (cfg.model === "gemini-2.5-flash") cfg.model = "gemini-3.5-flash-lite";
 const saveCfg = () => lsSet(CFG_K, cfg);
 /* GEMINI_API_KEYS: 설정에 넣은 키 목록 (코드·GitHub에는 키를 적지 않는다) */
 const GEMINI_API_KEYS = () => (cfg.geminiKeys || []).filter(Boolean);
+const aiOn = () => GEMINI_API_KEYS().length > 0 || (DEMO && !!DEMO_AI_URL);
 /* 설정 링크: …/gq/#fb=<Firebase 설정값> 으로 열면 자동으로 채운다(# 뒤는 서버로 안 감) */
 (function () { const m = location.hash.match(/^#fb=(.+)$/); if (!m) return; try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/"))))); if (o.apiKey && o.projectId) { cfg.firebase = JSON.stringify(o); saveCfg(); } } catch (e) {} try { history.replaceState(null, "", location.pathname); } catch (e) {} })();
 const fbLink = () => location.origin + location.pathname + "#fb=" + btoa(unescape(encodeURIComponent(cfg.firebase))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -126,6 +129,8 @@ const fbLink = () => location.origin + location.pathname + "#fb=" + btoa(unescap
 /* ============ 저장소: 로그인 전엔 이 기기, 로그인하면 Firebase ============ */
 /* 예시 카드 모드(?demo=1): 저장 칸이 따로이고 Firebase를 켜지 않아 내 카드·기록과 섞이지 않는다 */
 const DEMO = /[?&]demo=1/.test(location.search) && !!window.GQ_DEMO;
+/* 예시 카드 AI 채점 서버(Google Apps Script) 주소. Gemini 키는 그 서버에만 있고 여기에는 없다. 비어 있거나 안 되면 핵심 낱말 비교로 채점한다 */
+const DEMO_AI_URL = "";
 const PASS = 70;   // 통과 = 퀴즈 전부 맞고 설명 70점 이상 (사용자 2026-12-23)
 const DATA_K = DEMO ? "gqw.demo2" : "gqw.data";
 let S = { cards: [], days: {}, settings: { quotaCards: 30 } };
@@ -324,9 +329,9 @@ function nextGeminiKey() {
 async function geminiCall(key, prompt, timeoutMs, temp) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(cfg.model || "gemini-2.5-flash") + ":generateContent", {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(cfg.model || "gemini-3.5-flash-lite") + ":generateContent", {
       method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: temp == null ? 0.3 : temp } })
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -427,7 +432,7 @@ function renderHeader() {
   $("#streak").textContent = streak();
 }
 function refreshEnv() {
-  if (DEMO) { $("#env").textContent = "예시 카드 " + S.cards.length + "장 · 이 기기에만 저장 · 채점: " + (GEMINI_API_KEYS().length ? "Gemini" : "핵심 낱말 비교"); return; }
+  if (DEMO) { $("#env").textContent = "예시 카드 " + S.cards.length + "장 · 이 기기에만 저장 · 채점: " + (aiOn() ? "Gemini" : "핵심 낱말 비교"); return; }
   const where = user ? "☁️ 내 계정(" + (user.email || "Google") + ")" : (fb ? "📱 이 기기만 — 설정에서 로그인하면 핸드폰·맥이 같은 기록" : "📱 이 기기만 — 설정에서 Firebase를 연결하세요");
   $("#env").textContent = "저장: " + where + " · 이 기기 카드 " + S.cards.length + "장" + (pending ? " · 보내는 중 " + pending : "") + (cloudStat ? " · " + cloudStat : "") + " · 채점: " + (GEMINI_API_KEYS().length ? "Gemini 키 " + GEMINI_API_KEYS().length + "개" : "키 없음");
 }
@@ -462,7 +467,7 @@ function introBox() {
   return '<section class="sheet"><h2>모의고사 오답노트를 대신해요</h2><p style="margin:0">틀린 문제를 옮겨 적는 대신, 다시 풀고 안 보고 설명하면서 진짜 아는지 확인하는 사이트예요.</p>' + (window.GQ_DEMO ? '<div class="row"><a class="btn omr" style="text-decoration:none" href="?demo=1">예시 카드로 시작하기 →</a><span class="small muted">로그인 없이 바로 써 볼 수 있어요</span></div>' : "") + '<h3>이렇게 써요</h3>' + HOW + "</section>";
 }
 function demoTop(met) {
-  return '<div class="notice">🧪 <b>예시 카드로 보는 중이에요.</b> 푸는 순서와 통과 기준은 실제로 쓰는 것과 같아요. 카드는 과목당 1장, 5지선다는 3문제 대신 1문제로 줄였고, ' + (GEMINI_API_KEYS().length ? "" : "설명은 AI 대신 핵심 낱말을 비교해 채점해요. ") + '기록은 이 기기에만 따로 저장돼요.<div class="row" style="margin-top:8px"><a class="btn sm" style="text-decoration:none" href="./">내 카드로 가기</a><button class="btn sm ghost" data-act="demoReset">예시 기록 지우기</button></div></div><section class="sheet"><details' + (S.days[today()] ? "" : " open") + '><summary><b>원래는 이렇게 써요</b></summary><div style="margin-top:8px">' + HOW + "</div></details></section>";
+  return '<div class="notice">🧪 <b>예시 카드로 보는 중이에요.</b> 푸는 순서와 통과 기준은 실제로 쓰는 것과 같아요. 카드는 과목당 1장, 5지선다는 3문제 대신 1문제로 줄였고, ' + (aiOn() ? "설명은 Gemini가 채점해요. " : "설명은 AI 대신 핵심 낱말을 비교해 채점해요. ") + '기록은 이 기기에만 따로 저장돼요.<div class="row" style="margin-top:8px"><a class="btn sm" style="text-decoration:none" href="./">내 카드로 가기</a><button class="btn sm ghost" data-act="demoReset">예시 기록 지우기</button></div></div><section class="sheet"><details' + (S.days[today()] ? "" : " open") + '><summary><b>원래는 이렇게 써요</b></summary><div style="margin-top:8px">' + HOW + "</div></details></section>";
 }
 function viewHome() {
   const t0 = today(), q = quotaFor(t0), x = dayOf(t0), pct = Math.min(100, Math.round(Math.min(x.cardsDone, q) / q * 100)), met = isMet(t0);
@@ -510,12 +515,12 @@ function viewRun() {
   let h = '<section class="sheet"><div class="row" style="justify-content:space-between"><div><span class="small muted">' + esc(c.subject || "") + "</span><h2>" + esc(c.topic) + '</h2></div><button class="btn ghost" data-act="exitRun">나가기</button></div><div class="steps">' + STEPS.map((s, i) => '<span class="' + (i === run.step && !run.gate ? "on" : i < run.step || (i === run.step && run.gate) ? "past" : "") + '">' + STEP_NAME[s] + "</span>").join("") + "</div>";
   if (run.gate) {
     const nx = STEPS[run.step + 1], qn = (c.quiz || []).length;
-    const desc = { quiz: "객관식 " + qn + "문제예요. 다 고른 뒤 「채점하기」를 누르세요.", explain: "교재를 덮고 소리 내어 설명해요. 「채점 받기」를 누르면 " + (GEMINI_API_KEYS().length ? "Gemini가 바로 점수와 해설을 알려 줘요." : "핵심 낱말을 비교해 점수를 알려 줘요.") + " 70점 이상이면 통과예요." }[nx];
+    const desc = { quiz: "객관식 " + qn + "문제예요. 다 고른 뒤 「채점하기」를 누르세요.", explain: "교재를 덮고 소리 내어 설명해요. 「채점 받기」를 누르면 " + (aiOn() ? "Gemini가 바로 점수와 해설을 알려 줘요." : "핵심 낱말을 비교해 점수를 알려 줘요.") + " 70점 이상이면 통과예요." }[nx];
     return h + '<div class="gate"><div class="small muted">' + (run.step + 1) + " / " + STEPS.length + ' 섹션 끝</div><div class="big">✅ ' + STEP_NAME[cur] + ' 끝!</div><div class="sub">다음 섹션: <b>' + STEP_NAME[nx] + "</b><br>" + esc(desc) + '</div><button class="btn omr" data-act="gateGo">' + STEP_NAME[nx] + " 시작 →</button></div></section>";
   }
   if (c.question) h += '<p class="small muted" style="margin:0">문제: ' + esc(c.question) + (c.answer ? " · 정답 " + esc(c.answer) : "") + "</p>";
   if (cur === "concept") {
-    h += '<div class="concept">' + esc(c.concept) + "</div>" + ((c.keyPoints || []).length ? '<div class="gb ok"><h3>📌 핵심 포인트</h3><ul>' + c.keyPoints.map(k => "<li>" + esc(k) + "</li>").join("") + "</ul></div>" : "") +
+    h += '<div class="concept">' + esc(c.concept) + "</div>" + ((c.keyPoints || []).length ? '<div class="gb ok"><h3>📌 핵심 포인트</h3><ul>' + c.keyPoints.map(k => "<li>" + esc(k) + "</li>").join("") + "</ul></div>" : "") + refsHtml(c) +
       '<div class="row">' + (window.speechSynthesis ? '<button class="btn" data-act="speakConcept">🔊 읽어 주기</button>' : "") + '<button class="btn primary" data-act="next">다음 섹션으로 →</button></div>';
   } else if (cur === "quiz" && run.fresh && run.fresh.busy) {
     h += '<div class="notice">🆕 지난번과 <b>다른 새 문제</b>를 만드는 중이에요…' + (run.fresh.msg ? '<br><span class="small">' + esc(run.fresh.msg) + "</span>" : "") + '</div><div class="row"><button class="btn ghost" data-act="useOld">기다리지 않고 지난번 문제로 풀기</button></div>';
@@ -526,11 +531,11 @@ function viewRun() {
     const all = (c.quiz || []).every((_, i) => run.picks[i] != null);
     h += run.checked ? '<div class="row"><span class="chip ' + (quizScore() === (c.quiz || []).length ? "ok" : "") + '">' + quizScore() + " / " + (c.quiz || []).length + ' 맞음</span><button class="btn primary" data-act="next">다음 섹션으로 →</button></div>' : '<div class="row"><button class="btn omr" data-act="check"' + (all ? "" : " disabled") + ">채점하기</button></div>";
   } else {
-    h += '<div class="row" style="justify-content:flex-end">' + voiceBtn() + '</div><div class="sheet" style="padding:12px"><h3>🗣 ' + esc(c.explainPrompt || "이 개념을 30초 안에 소리 내어 설명해 보세요.") + '</h3><p class="small muted" style="margin:0">교재를 보지 말고 면접에서 말하듯 설명하세요. 말한 내용이 아래에 적혀요.</p><div class="row">' + micBtn("explainIn") + '</div><textarea id="explainIn" placeholder="말하거나 직접 써도 돼요.">' + esc(run.explain) + "</textarea></div>";
+    h += '<div class="row" style="justify-content:flex-end">' + voiceBtn() + '</div><div class="sheet" style="padding:12px"><h3>🗣 ' + esc(c.explainPrompt || "이 개념을 30초 안에 소리 내어 설명해 보세요.") + '</h3><p class="small muted" style="margin:0">교재를 보지 말고 면접에서 말하듯 설명하세요. 말한 내용이 아래에 적혀요.' + (DEMO && aiOn() ? "<br>쓴 설명은 채점하려고 Google Gemini로 보내져요. 이름 같은 개인정보는 쓰지 마세요." : "") + '</p><div class="row">' + micBtn("explainIn") + '</div><textarea id="explainIn" placeholder="말하거나 직접 써도 돼요.">' + esc(run.explain) + "</textarea></div>";
     if (run.grade) {
       const g = run.grade;
       h += '<div class="row" style="align-items:flex-end;gap:10px"><span class="score">' + (g.score | 0) + '</span><span class="small muted">/ 100 · ' + (g.simple ? "핵심 낱말 비교 (AI 채점 아님)" : "Gemini 채점") + '</span>' + '<span class="chip' + (passNow() ? ' ok">통과' : '">복습 카드로 남음') + '</span>' + (window.speechSynthesis && voiceOn ? '<button class="btn sm" data-act="speakGrade">🔊 다시 듣기</button>' : "") + "</div>" + (g.summary ? '<p class="concept small" style="margin:0">' + esc(g.summary) + "</p>" : "") +
-        (g.simple ? '<div class="notice">낱말이 들어 있는지만 봐서, 뜻을 반대로 말해도 잡아내지 못해요. 아래 모범 설명과 직접 비교해 보세요. 설정에 Gemini 키를 넣으면 AI가 내용까지 보고 채점해요.</div>' : "") + (!g.simple && !asArr(g.missing).length && !asArr(g.wrong).length ? '<div class="notice ok">틀리거나 빠뜨린 부분이 없어요 👏</div>' : "") + block("❗ 안 말한 부분 (설명)", g.missing, "warn") + block("✖ 틀리게 말한 부분 (바로잡기)", g.wrong, "no") + (g.better ? '<div class="gb"><h3>이렇게 말하면 더 좋아요</h3><p class="small" style="margin:4px 0 0">' + (run.copyHide ? '<span class="muted">(가려 둠 — 기억해서 써 보세요)</span>' : (run.copyRes ? run.copyRes.html : esc(g.better))) + "</p></div>" + copyBox(g.better) : "") +
+        (g.simple ? '<div class="notice">' + (g.why ? esc(g.why) + " " : "") + '낱말이 들어 있는지만 봐서, 뜻을 반대로 말해도 잡아내지 못해요. 아래 모범 설명과 직접 비교해 보세요. ' + (DEMO ? "" : "설정에 Gemini 키를 넣으면 AI가 내용까지 보고 채점해요.") + '</div>' : "") + (!g.simple && !asArr(g.missing).length && !asArr(g.wrong).length ? '<div class="notice ok">틀리거나 빠뜨린 부분이 없어요 👏</div>' : "") + block("❗ 안 말한 부분 (설명)", g.missing, "warn") + block("✖ 틀리게 말한 부분 (바로잡기)", g.wrong, "no") + (g.better ? '<div class="gb"><h3>이렇게 말하면 더 좋아요</h3><p class="small" style="margin:4px 0 0">' + (run.copyHide ? '<span class="muted">(가려 둠 — 기억해서 써 보세요)</span>' : (run.copyRes ? run.copyRes.html : esc(g.better))) + "</p></div>" + copyBox(g.better) : "") +
         '<div class="row"><button class="btn omr" data-act="finish">카드 끝내기 → 홈</button><button class="btn ghost" data-act="regrade">다시 채점</button>' + (DEMO && !g.simple ? '<button class="btn ghost" data-act="copyGrade">📋 채점 결과 복사</button>' : "") + "</div>";
     } else {
       h += '<div class="row"><button class="btn omr" data-act="grade"' + (run.busy ? " disabled" : "") + ">" + (run.busy ? esc(run.busyMsg || "Gemini가 채점하는 중…") : "✅ 채점 받기") + '</button><button class="btn" data-act="finish">채점 없이 끝내기 (복습 카드로 남아요)</button></div>';
@@ -563,9 +568,25 @@ function simpleGrade(c, said) {
   const all = good.length + missing.length;
   return { simple: true, score: all ? Math.round(good.length / all * 100) : 0, summary: "핵심 " + all + "개 중 " + good.length + "개를 말했어요.", good, missing, wrong: [], better: c.better || pts.join(". ") + "." };
 }
+/* 예시 카드: 서버에 채점을 부탁하고, 한도가 찼거나 안 되면 낱말 비교로 넘어간다 */
+async function gradeDemo() {
+  const r = run; unlockSpeech(); stopVoice(); r.busy = true; r.busyMsg = "Gemini가 채점하는 중… (몇 초 걸려요)"; r.err = ""; render();
+  let g = null, why = "지금은 AI 채점에 연결되지 않아 핵심 낱말로 채점했어요.";
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+  try {
+    // text/plain 이어야 브라우저가 사전 확인(preflight) 없이 보낸다. Apps Script는 사전 확인을 받지 못한다
+    const j = await (await fetch(DEMO_AI_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ id: r.card.id, said: r.explain.slice(0, 800) }), signal: ctl.signal })).json();
+    if (j && j.ok && j.grade && isFinite(j.grade.score)) g = j.grade;
+    else if (j && j.code === "limit") why = "지금은 AI 채점을 쓰는 사람이 많아 핵심 낱말로 채점했어요. 잠시 뒤 「다시 채점」을 눌러 보세요.";
+  } catch (e) {} finally { clearTimeout(t); }
+  if (run !== r) return;   // 기다리는 동안 나간 경우
+  r.grade = g || Object.assign(simpleGrade(r.card, r.explain), { why });
+  r.busy = false; r.busyMsg = ""; if (g) speak(gradeSpeech(g)); try { recordCard(); } catch (x) {} render();
+}
 async function grade() {
   const t = $("#explainIn"); run.explain = t ? t.value.trim() : run.explain;
   if (!run.explain) { run.err = "먼저 말하거나 써 주세요."; return render(); }
+  if (DEMO && DEMO_AI_URL) return gradeDemo();
   if (!GEMINI_API_KEYS().length && !window.__fakeGemini) { stopVoice(); run.err = ""; run.grade = simpleGrade(run.card, run.explain); try { recordCard(); } catch (x) {} return render(); }
   unlockSpeech(); stopVoice(); run.busy = true; run.busyMsg = ""; run.err = ""; render();
   const c = run.card;
@@ -576,6 +597,8 @@ async function grade() {
   catch (e) { run.err = gErr(e); }
   run.busy = false; run.busyMsg = ""; render();
 }
+/* 해설 근거: refs = [{for:"무엇의 근거", name:"자료 이름", url:"https://…"(없어도 됨)}] */
+const refsHtml = c => { const r = asArr(c.refs).filter(x => x && x.name); return r.length ? '<div class="gb"><h3>📎 근거 자료</h3><ul class="small">' + r.map(x => "<li>" + (x.for ? "<b>" + esc(x.for) + "</b> · " : "") + (/^https:\/\//.test(x.url || "") ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.name) + " ↗</a>" : esc(x.name)) + "</li>").join("") + "</ul></div>" : ""; };
 const asArr = v => Array.isArray(v) ? v : (v ? [v] : []);
 /* ✍️ 따라 쓰며 외우기 (사용자 2026-11-30): 모범 설명을 소리 내어 따라 말하거나 직접 써 보고, 빠진 말을 바로 보여 준다 */
 const cpNorm = t => String(t || "").replace(/[\s.,·!?()\[\]"'“”‘’:;\/~\-→=]+/g, "");
