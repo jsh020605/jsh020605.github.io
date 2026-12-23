@@ -169,7 +169,7 @@ function render() {
     FINALS.filter(f => f[0] >= t0).map(f => { const k = diff(t0, f[0]); return '<span class="chip' + (k <= 7 ? " red" : "") + '" title="' + f[2] + " " + md(f[0]) + '">' + f[1] + " " + (k ? "D-" + k : "D-DAY") + "</span>"; }).join("");
   $("#wk").textContent = "이번 주 " + md(W0) + "~" + md(W6) + " · 오늘 " + md(t0) + "(" + dow(t0) + ")";
   const c = $("#connect");
-  if (!user) { c.classList.remove("hidden"); c.innerHTML = '<p class="small" style="margin:0">' + (cfg.firebase ? "로그인하면 핸드폰·맥이 같은 할 일을 봐요. 국시 오답 퀘스트 설정에서 로그인한 계정을 같이 써요." : "국시 오답 퀘스트 설정에서 Firebase 연결·로그인을 먼저 해 주세요(같은 설정을 써요).") + ' <a href="../gq/">국시 오답 퀘스트 설정 열기 →</a></p>' + (err ? '<div class="err">' + esc(err) + "</div>" : ""); }
+  if (!user) { c.classList.remove("hidden"); c.innerHTML = '<p class="small" style="margin:0">' + (cfg.firebase ? "로그인하면 핸드폰·맥이 같은 할 일을 봐요. 국시 오답 퀘스트 설정에서 로그인한 계정을 같이 써요." : "로그인 없이도 쓸 수 있어요. 할 일은 이 기기에만 저장돼요. 다른 기기와 같이 보려면") + ' <a href="../gq/">국시 오답 퀘스트 설정 열기 →</a></p>' + (err ? '<div class="err">' + esc(err) + "</div>" : ""); }
   else c.classList.add("hidden");
   const wk = open().filter(t => !t.day || t.day <= W6 || (t.due && t.due <= W6)).sort(byP);
   $("#week").innerHTML = wk.length ? wk.map(li).join("") : '<li class="small muted" style="grid-template-columns:1fr">이번 주 할 일이 없어요.</li>';
