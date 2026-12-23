@@ -130,7 +130,7 @@ const fbLink = () => location.origin + location.pathname + "#fb=" + btoa(unescap
 /* 예시 카드 모드(?demo=1): 저장 칸이 따로이고 Firebase를 켜지 않아 내 카드·기록과 섞이지 않는다 */
 const DEMO = /[?&]demo=1/.test(location.search) && !!window.GQ_DEMO;
 /* 예시 카드 AI 채점 서버(Google Apps Script) 주소. Gemini 키는 그 서버에만 있고 여기에는 없다. 비어 있거나 안 되면 핵심 낱말 비교로 채점한다 */
-const DEMO_AI_URL = "";
+const DEMO_AI_URL = "https://script.google.com/macros/s/AKfycbxJ8XXccwEh_Aql2TTObEJhIkpXqQbE7jUYLkfCYxMjF53U9SposIeu2wxD5GC5dDBylw/exec";
 const PASS = 70;   // 통과 = 퀴즈 전부 맞고 설명 70점 이상 (사용자 2026-12-23)
 const DATA_K = DEMO ? "gqw.demo2" : "gqw.data";
 let S = { cards: [], days: {}, settings: { quotaCards: 30 } };
@@ -570,15 +570,28 @@ function simpleGrade(c, said) {
 }
 /* 예시 카드: 서버에 채점을 부탁하고, 한도가 찼거나 안 되면 낱말 비교로 넘어간다 */
 async function gradeDemo() {
-  const r = run; unlockSpeech(); stopVoice(); r.busy = true; r.busyMsg = "Gemini가 채점하는 중… (몇 초 걸려요)"; r.err = ""; render();
+  const r = run; unlockSpeech(); stopVoice(); r.busy = true; r.busyMsg = "Gemini가 채점하는 중… (보통 5초, 길면 30초)"; r.err = ""; render();
   let g = null, why = "지금은 AI 채점에 연결되지 않아 핵심 낱말로 채점했어요.";
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
-  try {
-    // text/plain 이어야 브라우저가 사전 확인(preflight) 없이 보낸다. Apps Script는 사전 확인을 받지 못한다
-    const j = await (await fetch(DEMO_AI_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ id: r.card.id, said: r.explain.slice(0, 800) }), signal: ctl.signal })).json();
-    if (j && j.ok && j.grade && isFinite(j.grade.score)) g = j.grade;
-    else if (j && j.code === "limit") why = "지금은 AI 채점을 쓰는 사람이 많아 핵심 낱말로 채점했어요. 잠시 뒤 「다시 채점」을 눌러 보세요.";
-  } catch (e) {} finally { clearTimeout(t); }
+  const ctl = new AbortController(), body = JSON.stringify({ id: r.card.id, said: r.explain.slice(0, 800) });
+  let limit = false;
+  // text/plain 이어야 브라우저가 사전 확인(preflight) 없이 보낸다. Apps Script는 사전 확인을 받지 못한다
+  const ask = async () => {
+    const j = await (await fetch(DEMO_AI_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, signal: ctl.signal })).json();
+    if (j && j.ok && j.grade && isFinite(j.grade.score)) return j.grade;
+    if (j && j.code === "limit") limit = true;
+    throw new Error("no grade");
+  };
+  // Gemini가 가끔 답이 늦거나 실패한다. 6초 안에 답이 없거나 실패하면 다시 보내고(최대 3번), 먼저 온 답을 쓴다 (최대 30초쯤)
+  const wait = ms => new Promise(ok => setTimeout(ok, ms)), tries = [];
+  for (const ms of [6000, 7000, 15000]) {
+    if (limit || run !== r) break;
+    tries.push(ask());
+    g = await Promise.race([Promise.any(tries).catch(() => null), wait(ms)]) || null;
+    if (g) break;
+    await wait(700);
+  }
+  ctl.abort();
+  if (!g && limit) why = "지금은 AI 채점을 쓰는 사람이 많아 핵심 낱말로 채점했어요. 잠시 뒤 「다시 채점」을 눌러 보세요.";
   if (run !== r) return;   // 기다리는 동안 나간 경우
   r.grade = g || Object.assign(simpleGrade(r.card, r.explain), { why });
   r.busy = false; r.busyMsg = ""; if (g) speak(gradeSpeech(g)); try { recordCard(); } catch (x) {} render();
