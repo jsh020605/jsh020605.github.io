@@ -1,22 +1,9 @@
 {
- "at": "12/22 18:00",
- "date": "2026-12-22",
- "summary": "총 21건(신규 5). 사이트별 메디잡 21 (자동 수집 12/22 18:00, 굿잡피티 0, 메디잡 7, 경력직만 뽑는 공고 뺌 3건). 오늘·내일 마감: 하병원.",
+ "at": "12/23 12:41",
+ "date": "2026-12-23",
+ "summary": "총 22건(신규 7). 사이트별 메디잡 22 (자동 수집 12/23 12:41, 굿잡피티 0, 메디잡 2, 마감 확인으로 뺌 1건(하병원)).",
  "checked": "자동 수집 (매일)",
  "items": [
-  {
-   "hospital": "하병원 (강남하병원 12월 24일 물리치료 알바선…)",
-   "region": "서울 강남구",
-   "type": "파트타임(시간제)",
-   "career": "경력무관",
-   "pay": "",
-   "deadline": "2026-12-23",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3799924",
-   "source": "메디잡",
-   "kind": "병원",
-   "first": "2026-12-16",
-   "isNew": false
-  },
   {
    "hospital": "로이병원 (2027년 로이병원 신입 물리치료사 채용…)",
    "region": "서울 종로구",
@@ -68,6 +55,32 @@
    "kind": "종합병원",
    "first": "2026-12-05",
    "isNew": false
+  },
+  {
+   "hospital": "효성병원 (인천 효성병원 2027 신입 물리치료사/…)",
+   "region": "인천 계양구",
+   "type": "정규직",
+   "career": "신입",
+   "pay": "물리치료사 연봉: 2,800 ~ 2,800 만원, 작업치료사 연봉: 2,",
+   "deadline": "2027-01-03",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3804673",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2026-12-23",
+   "isNew": true
+  },
+  {
+   "hospital": "의료법인 센트럴병원 (경기도 시흥시 센트럴병원 정규직 물리치료…)",
+   "region": "시흥시",
+   "type": "정규직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "2027-01-08",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3804518",
+   "source": "메디잡",
+   "kind": "종합병원",
+   "first": "2026-12-23",
+   "isNew": true
   },
   {
    "hospital": "아너스힐병원 (아너스힐병원 김포에서 물리치료사(육아휴직…)",
