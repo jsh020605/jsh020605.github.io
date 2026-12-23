@@ -55,6 +55,11 @@ h3.sub{font-size:14px;color:var(--acc);border-left:3px solid currentColor;paddin
 .q{font-size:16.5px;font-weight:700;line-height:1.5}
 .steps{display:flex;gap:4px} .steps i{flex:1;height:5px;border-radius:9px;background:var(--line)} .steps i.on{background:var(--acc)} .steps i.ok{background:var(--ok)} .steps i.bad{background:var(--bad)}
 .score{font-size:40px;font-weight:800;color:var(--acc);text-align:center}
+textarea{font:inherit;color:inherit;width:100%;min-height:130px;resize:vertical;line-height:1.7;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.btn.mic[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.chip.okc{background:var(--ok-soft);color:var(--ok)}
+.gb{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px} .gb.ok{border-left-color:var(--ok)} .gb.warn,.gb.no{border-left-color:var(--bad)}
+.gb ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px} summary{cursor:pointer;font-weight:600}
 .hidden{display:none!important}
 </style>
 </head>
@@ -64,9 +69,10 @@ h3.sub{font-size:14px;color:var(--acc);border-left:3px solid currentColor;paddin
   <header class="top"><div><div class="small muted">3학년 2학기</div><h1>📝 기말고사 퀘스트</h1></div><span class="small muted" id="sync"></span></header>
   <div id="chips" class="row"></div>
   <main id="view" class="page" style="gap:12px"></main>
-  <p class="small muted" style="text-align:center">문제는 Claude가 내 수업 정리본으로 미리 만들어 넣었어요. 풀 때 AI를 쓰지 않아요.</p>
+  <p class="small muted" style="text-align:center">문제는 Claude가 내 수업 정리본으로 미리 만들어 넣었고, 설명은 Gemini가 채점해요.</p>
 </div>
 <script src="bank.js"></script>
+<script src="explain.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -140,6 +146,7 @@ function nextTopic() {
   const pool = POOL(); if (!pool.length) return null;
   const fresh = pool.find(t => !S.topics[t.id]);
   if (fresh) return fresh;
+  const rv = revList(); if (rv.length) return rv.slice().sort((a, b) => String(S.topics[a.id].last).localeCompare(String(S.topics[b.id].last)) || (S.topics[a.id].n - S.topics[b.id].n))[0];
   return pool.slice().sort((a, b) => String(S.topics[a.id].last).localeCompare(String(S.topics[b.id].last)) || (S.topics[a.id].n - S.topics[b.id].n))[0];
 }
 const quotaMet = () => dayOf(today()).ans >= S.settings.quota;
@@ -169,10 +176,16 @@ function nextQ() {
   if (run.i < run.qs.length) return render();
   if (!run.wrongRun) {
     const d = today(), x = dayOf(d), st = S.topics[run.t.id] || { n: 0, ok: 0, ans: 0 };
-    st.n++; st.last = d; st.ans += run.res.length; st.ok += run.res.filter(Boolean).length; S.topics[run.t.id] = st;
+    st.n++; st.last = d; st.ans += run.res.length; st.ok += run.res.filter(Boolean).length; st.rev = true; S.topics[run.t.id] = st;   // 설명까지 통과해야 rev가 풀린다
     if (!x.topics.includes(run.t.id)) x.topics.push(run.t.id);
+    run.ex = { said: "", grade: null, busy: false, err: "" };
+    save(); render(); window.scrollTo(0, 0); return;
   }
-  lastRun = { title: run.t.title, ok: run.res.filter(Boolean).length, n: run.res.length };
+  finishRun();
+}
+function finishRun() {
+  stopVoice();
+  lastRun = { title: run.t.title, ok: run.res.filter(Boolean).length, n: run.res.length, wrongRun: !!run.wrongRun, score: run.ex && run.ex.grade ? run.ex.grade.score | 0 : null, pass: !!run.ex && passNow(run) };
   save(); run = null; view = "home"; render(); window.scrollTo(0, 0);
 }
 let lastRun = null;
@@ -244,11 +257,13 @@ function viewHome() {
   if (UNIT_MENU[SJ]) h += '<h3 class="sub">' + (SJ === "법규" ? "⚖️ 어떤 법?" : "📖 어떤 단원?") + '</h3><div class="lawpick">' + ["전체"].concat(UNIT_MENU[SJ]).map(k => { const n = TOPICS.filter(t => t.subj === SJ && (k === "전체" || t.law === k)).length; return '<button class="btn sm' + (L === k ? " primary" : "") + '" data-act="law" data-id="' + esc(k) + '">' + esc(k) + (n ? "" : " · 준비 중") + "</button>"; }).join("") + "</div>";
   h += '<p class="small muted" style="margin:0">' + (SJ === "전체" ? "문제가 있는 과목을 모두 순서대로 공부해요." : "공부하기·쪽지시험·틀린 문제가 <b>" + esc(here) + "</b>만 나와요.") + (SB[SJ] ? " · 시험 " + +SB[SJ].exam.slice(5, 7) + "월 " + +SB[SJ].exam.slice(8) + "일" : "") + "</p></section>";
   if (!pool.length) return h + '<div class="notice">📭 <b>' + esc(here) + "</b> 문제는 아직 준비 중이에요. 정리한 내용을 Claude에게 보내 주면 문제를 만들어 여기에 넣어요. 지금은 다른 과목을 골라 주세요.</div>";
-  if (lastRun) h += '<div class="notice ok">✅ <b>' + esc(lastRun.title) + "</b> 끝 · " + lastRun.n + "문제 중 " + lastRun.ok + "개 맞음</div>";
+  if (lastRun) h += '<div class="notice ok">✅ <b>' + esc(lastRun.title) + "</b> 끝 · " + lastRun.n + "문제 중 " + lastRun.ok + "개 맞음" + (lastRun.wrongRun ? "" : (lastRun.score == null ? " · 설명 안 함" : " · 설명 " + lastRun.score + "점") + (lastRun.pass ? " · 학습 완료!" : " · 복습할 주제로 남겼어요")) + "</div>";
   h += '<section class="sheet"><div class="row" style="justify-content:space-between;align-items:flex-end"><h2>🎯 오늘 할당량</h2><span class="pct' + (met ? " ok" : "") + '">' + pct + '%</span></div><div class="bar' + (met ? " done" : "") + '"><i style="width:' + pct + '%"></i></div><p class="small muted" style="margin:0">' + (met ? "할당량 완료! 아래 쪽지시험을 볼 수 있어요." : "문제 " + Math.min(x.ans, q) + "/" + q + " — " + (q - x.ans) + "문제 더 풀면 쪽지시험이 열려요") + " · 오늘 맞힌 문제 " + x.ok + "개</p>" +
     '<button class="btn primary big" data-act="next">' + (S.topics[nt.id] ? "복습하기 → " : "이어서 공부하기 → ") + (tag(nt) && (SJ === "전체" || L === "전체") ? esc(tag(nt)) + " · " : "") + esc(nt.title) + "</button></section>";
   h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>📝 쪽지시험 (최대 ' + QUIZ_N + '문제)</h2>' + (x.quiz ? '<span class="chip">최고 ' + x.quiz.score + "/" + x.quiz.total + "</span>" : "") + '</div><p class="small muted" style="margin:0">오늘 공부한 내용으로 <b>처음 보는 문제</b>만 나와요. 연습문제·앞서 푼 쪽지시험과 같은 문제는 빼요. 모자라면 그동안 공부한 주제에서 채우고, 그래도 모자라면 그만큼만 내요.</p>' +
     '<button class="btn big' + (met ? " primary" : "") + '" data-act="quiz"' + (met ? "" : " disabled") + ">" + (met ? (x.quiz ? "다시 보기" : "쪽지시험 시작") : "🔒 할당량을 채우면 열려요") + "</button></section>";
+  const rv = revList();
+  h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>🗣 복습할 주제</h2><span class="chip">' + rv.length + "개</span></div>" + (rv.length ? '<p class="small muted" style="margin:0">3문제를 다 맞히고 설명이 ' + PASS + '점 이상이면 빠져요.</p><ul class="list">' + rv.slice(0, 5).map(t => { const s = S.topics[t.id]; return '<li><span class="t"><b>' + esc(t.title) + '</b><span class="small muted">' + esc(t.subj) + " · " + (s.ex ? "설명 " + s.ex.score + "점" + (s.ex.score >= PASS ? " · 틀린 문제가 있었어요" : "") : "설명 안 함") + '</span></span><button class="btn sm" data-act="study" data-id="' + t.id + '">다시</button></li>'; }).join("") + "</ul>" + (rv.length > 5 ? '<p class="small muted" style="margin:0">나머지 ' + (rv.length - 5) + "개는 아래 주제 보기에서 볼 수 있어요.</p>" : "") : '<p class="small muted" style="margin:0">없어요. 문제를 틀리거나 설명이 부족한 주제가 여기에 모여요.</p>') + "</section>";
   const todayT = x.topics.map(id => TB[id]).filter(Boolean);
   h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>✅ 오늘 한 주제</h2><span class="chip">' + todayT.length + "개</span></div>" + (todayT.length ? '<ul class="list">' + todayT.map(t => '<li><span class="t"><span class="law">' + esc(t.subj + (t.law !== t.subj ? " · " + t.law : "")) + "</span><b>" + esc(t.title) + '</b></span><button class="btn sm" data-act="study" data-id="' + t.id + '">다시</button></li>').join("") + "</ul>" : '<p class="small muted" style="margin:0">아직 없어요.</p>') + "</section>";
   const wn = (S.wrong || []).filter(k => { const m = k.match(/^(.+)p\d+$/); return m && TB[m[1]] && inLaw(TB[m[1]]); }).length;
@@ -258,7 +273,7 @@ function viewHome() {
 }
 function viewTopics() {
   return '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>📚 주제 전체</h2><button class="btn sm ghost" data-act="home">닫기</button></div>' +
-    groupsOf(POOL()).map(([sj, L]) => '<h3 class="sub">' + esc((SB[sj] ? SB[sj].ic + " " : "") + sj + (L !== sj ? " · " + L : "")) + "</h3><ul class=\"list\">" + POOL().filter(t => t.subj === sj && t.law === L).map(t => { const s = S.topics[t.id]; return '<li><span class="t"><b>' + esc(t.title) + '</b><span class="small muted">' + (s ? "공부 " + s.n + "번 · 맞힘 " + s.ok + "/" + s.ans : "아직 안 함") + '</span></span><button class="btn sm" data-act="study" data-id="' + t.id + '">' + (s ? "다시" : "시작") + "</button></li>"; }).join("") + "</ul>").join("") + "</section>";
+    groupsOf(POOL()).map(([sj, L]) => '<h3 class="sub">' + esc((SB[sj] ? SB[sj].ic + " " : "") + sj + (L !== sj ? " · " + L : "")) + "</h3><ul class=\"list\">" + POOL().filter(t => t.subj === sj && t.law === L).map(t => { const s = S.topics[t.id]; return '<li><span class="t"><b>' + esc(t.title) + '</b><span class="small muted">' + (s ? "공부 " + s.n + "번 · 맞힘 " + s.ok + "/" + s.ans + (s.ex ? " · 설명 " + s.ex.score + "점" : "") + (s.rev ? " · 복습 필요" : "") : "아직 안 함") + '</span></span><button class="btn sm" data-act="study" data-id="' + t.id + '">' + (s ? "다시" : "시작") + "</button></li>"; }).join("") + "</ul>").join("") + "</section>";
 }
 function viewSettings() {
   return '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>⚙️ 하루 문제 수</h2><button class="btn sm ghost" data-act="home">닫기</button></div><p class="small muted" style="margin:0">주제 하나에 연습문제 3개예요. 5개 이상으로 정해요.</p><div class="row">' +
@@ -269,10 +284,11 @@ function viewRun() {
   const r = run, t = r.t;
   let h = '<section class="sheet"><div class="row" style="justify-content:space-between"><div><span class="law">' + esc(t.subj + (t.law !== t.subj ? " · " + t.law : "")) + "</span><h2>" + esc(t.title) + '</h2></div><button class="btn sm ghost" data-act="exit">나가기</button></div>';
   if (r.card) return h + '<ul class="pts">' + t.pts.map(p => "<li>" + esc(p) + "</li>").join("") + '</ul><button class="btn primary big" data-act="toQ">문제 풀기 (' + r.qs.length + "문제) →</button></section>";
+  if (r.ex) return h + viewExplain(r);
   const q = r.qs[r.i];
   h += steps(r.res, r.i, r.qs.length) + '<div class="q">' + (r.i + 1) + ". " + esc(q.q) + '</div><div class="choices">' +
     q.choices.map((c, j) => '<button class="choice' + (r.pick != null ? (c.ok ? " right" : j === r.pick ? " wrong" : "") : "") + '" data-act="ans" data-id="' + j + '"' + (r.pick != null ? " disabled" : "") + ">" + (j + 1) + ". " + esc(c.c) + "</button>").join("") + "</div>";
-  if (r.pick != null) h += '<div class="why">' + (q.choices[r.pick].ok ? "⭕ 맞았어요. " : "❌ 틀렸어요. 정답: " + esc(q.choices.find(c => c.ok).c) + "<br>") + esc(q.why || "") + '</div><button class="btn primary big" data-act="nextQ">' + (r.i + 1 < r.qs.length ? "다음 문제 →" : "끝내기") + "</button>";
+  if (r.pick != null) h += '<div class="why">' + (q.choices[r.pick].ok ? "⭕ 맞았어요. " : "❌ 틀렸어요. 정답: " + esc(q.choices.find(c => c.ok).c) + "<br>") + esc(q.why || "") + '</div><button class="btn primary big" data-act="nextQ">' + (r.i + 1 < r.qs.length ? "다음 문제 →" : r.wrongRun ? "끝내기" : "안 보고 설명하기 →") + "</button>";
   return h + "</section>";
 }
 function viewQuiz() {
@@ -298,7 +314,10 @@ document.addEventListener("click", e => {
   if (a === "toQ") { run.card = false; return render(); }
   if (a === "ans") return answer(+id);
   if (a === "nextQ") return nextQ();
-  if (a === "exit") { run = null; quiz = null; view = "home"; return render(); }
+  if (a === "mic") return micToggle();
+  if (a === "grade") return gradeExplain();
+  if (a === "finish") return finishRun();
+  if (a === "exit") { stopVoice(); run = null; quiz = null; view = "home"; return render(); }
   if (a === "quiz") { if (quotaMet()) startQuiz(); return; }
   if (a === "qans") return quizAnswer(+id);
   if (a === "qnext") return quizNext();
