@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#7a3e9d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="기말고사">
+<title>기말고사 퀘스트</title>
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-180.png">
+<style>
+:root{--bg:#f7f5f9;--card:#fff;--ink:#22202a;--muted:#655f70;--line:#e4dfe9;--acc:#7a3e9d;--acc-soft:#f1e8f7;--ok:#2d8a5f;--ok-soft:#e3f4ec;--bad:#c2410c;--bad-soft:#fde9df;--f:"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15131a;--card:#1e1b25;--ink:#ebe7f0;--muted:#a69fb2;--line:#2f2a38;--acc:#c9a2e6;--acc-soft:#2c2238;--ok:#5cc495;--ok-soft:#173027;--bad:#fb8a5a;--bad-soft:#3a2219;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15131a;--card:#1e1b25;--ink:#ebe7f0;--muted:#a69fb2;--line:#2f2a38;--acc:#c9a2e6;--acc-soft:#2c2238;--ok:#5cc495;--ok-soft:#173027;--bad:#fb8a5a;--bad-soft:#3a2219;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15.5px;line-height:1.6;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+.page{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1,h2,h3{margin:0;line-height:1.3} h1{font-size:26px;color:var(--acc)} h2{font-size:17px} h3{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.appnav{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.appnav a,.appnav span{padding:4px 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:var(--muted);white-space:nowrap}
+.appnav span[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:600}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.chip{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--acc-soft);color:var(--acc);white-space:nowrap}
+.lawpick{display:flex;flex-wrap:wrap;gap:6px}
+.chip.red{background:var(--bad);color:#fff}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.small{font-size:13px} .muted{color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.btn.big{width:100%;padding:13px;font-size:16px}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bar{height:10px;border-radius:99px;background:var(--acc-soft);overflow:hidden} .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.bar.done i{background:var(--ok)}
+.pct{font-size:26px;font-weight:800;color:var(--acc)} .pct.ok{color:var(--ok)}
+.notice{background:var(--acc-soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.notice.ok{background:var(--ok-soft)}
+ul.pts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.list li{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+ul.list li .t{display:flex;flex-direction:column;min-width:0}
+h3.sub{font-size:14px;color:var(--acc);border-left:3px solid currentColor;padding-left:8px;margin-top:6px}
+.law{font-size:12.5px;color:var(--acc);font-weight:600}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;font-size:15px;line-height:1.45}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)} .choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice.ox{text-align:center;font-size:22px;font-weight:800}
+.oxrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.why{border-radius:12px;padding:10px 12px;font-size:14px;background:var(--acc-soft)}
+.q{font-size:16.5px;font-weight:700;line-height:1.5}
+.steps{display:flex;gap:4px} .steps i{flex:1;height:5px;border-radius:9px;background:var(--line)} .steps i.on{background:var(--acc)} .steps i.ok{background:var(--ok)} .steps i.bad{background:var(--bad)}
+.score{font-size:40px;font-weight:800;color:var(--acc);text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="appnav" aria-label="내 사이트 이동"><a href="../">🏠 JO 퀘스트</a><a href="../gq/?demo=1">📚 국시 오답 퀘스트</a><span aria-current="page">📝 기말고사 퀘스트</span></nav>
+  <header class="top"><div><div class="small muted">3학년 2학기</div><h1>📝 기말고사 퀘스트</h1></div><span class="small muted" id="sync"></span></header>
+  <div id="chips" class="row"></div>
+  <main id="view" class="page" style="gap:12px"></main>
+  <p class="small muted" style="text-align:center">문제는 Claude가 내 수업 정리본으로 미리 만들어 넣었어요. 풀 때 AI를 쓰지 않아요.</p>
+</div>
+<script src="bank.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0"), today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const diff = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const QUIZ_N = 20;
+/* 3학년 2학기 기말고사 과목 (사용자가 말한 순서). 시험일이 지나면 D-day 칩만 사라진다.
+   스포츠 손상치료·치료적 마사지 12-17은 "~같아"(확정되면 고치기). */
+const SUBJECTS = [
+  { k: "임상의사결정", ic: "🩺", exam: "2026-12-08" },
+  { k: "스포츠 손상치료", ic: "🏃", exam: "2026-12-17" },
+  { k: "치료적 마사지", ic: "💆", exam: "2026-12-17" },
+  { k: "법규", ic: "⚖️", exam: "2026-11-30" },
+  { k: "ADL", ic: "🏠", exam: "2026-12-08" }
+];
+const SB = Object.fromEntries(SUBJECTS.map(s => [s.k, s]));
+// bank.js 주제: subj(과목)가 없으면 법규. law = 과목 안의 소단원(법규는 법 이름, 다른 과목은 주차·단원)
+const TOPICS = ((window.LAW && window.LAW.topics) || []).map(t => Object.assign(t, { subj: t.subj || "법규" })), TB = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+const LAW_MENU = ["의료법", "의료기사법", "장애인복지법", "노인복지법", "국민건강보험법"];   // 법규 안에서 고를 수 있는 법 (문제가 없으면 "준비 중")
+const curSubj = () => (S.settings && SB[S.settings.subj] && S.settings.subj) || "전체";
+const UNIT_MENU = { "법규": LAW_MENU, "ADL": ["치매", "척수손상"], "스포츠 손상치료": ["11장 무릎넙다리관절", "12장 골반과 넙다리", "13장 등뼈와 허리뼈", "14장 목뼈"], "치료적 마사지": ["7장 손과 팔", "8장 등과 배", "9장 엉덩부와 넙다리부"] };   // 과목 안에서 고를 수 있는 단원 (법규 = 법, 나머지 = 단원)
+const curLaw = () => { const sj = curSubj(); if (!UNIT_MENU[sj] || !S.settings) return "전체"; const u = sj === "법규" ? S.settings.law : (S.settings.units || {})[sj]; return u && UNIT_MENU[sj].includes(u) ? u : "전체"; };
+const inLaw = t => (curSubj() === "전체" || t.subj === curSubj()) && (curLaw() === "전체" || t.law === curLaw());
+const POOL = () => TOPICS.filter(inLaw);
+const groupsOf = list => [...new Set(list.map(t => t.subj + "\u0000" + t.law))].map(g => g.split("\u0000"));
+const tag = t => [curSubj() === "전체" ? t.subj : "", t.law && t.law !== t.subj ? t.law : ""].filter(Boolean).join(" · ");
+
+/* ---- 기록: 이 기기(localStorage) + 로그인돼 있으면 계정(users/{uid}/law/state) ---- */
+let S = Object.assign({ days: {}, topics: {}, wrong: [], seen: {}, settings: { quota: 6 } }, lsGet("law.v1", {}));
+if (!S.seen) S.seen = {};
+let cfg = lsGet("gqw.cfg", {}), fb = null, fdb = null, user = null, syncMsg = "📱 이 기기에 저장", saveT = 0;
+const dayOf = d => S.days[d] || (S.days[d] = { ans: 0, ok: 0, topics: [] });
+function save() {
+  lsSet("law.v1", S);
+  if (!user || !fdb) return renderSync();
+  clearTimeout(saveT); syncMsg = "☁️ 저장 중…"; renderSync();
+  saveT = setTimeout(() => fdb.collection("users").doc(user.uid).collection("law").doc("state").set(JSON.parse(JSON.stringify(S))).then(() => { syncMsg = "☁️ 계정에 저장됨"; renderSync(); }).catch(e => { syncMsg = "⚠ 계정 저장 실패(" + (e.code || "오류") + ")"; renderSync(); }), 600);
+}
+function merge(c) {
+  if (!c) return;
+  Object.entries(c.days || {}).forEach(([d, x]) => { const m = S.days[d]; if (!m || (x.ans || 0) > (m.ans || 0)) S.days[d] = x; else if (x.quiz && (!m.quiz || (x.quiz.score || 0) > (m.quiz.score || 0))) m.quiz = x.quiz; });
+  Object.entries(c.topics || {}).forEach(([id, x]) => { const m = S.topics[id]; if (!m || (x.n || 0) > (m.n || 0)) S.topics[id] = x; });
+  S.wrong = [...new Set([...(S.wrong || []), ...(c.wrong || [])])];
+  Object.entries(c.seen || {}).forEach(([k, n]) => { if ((n || 0) > (S.seen[k] || 0)) S.seen[k] = n; });
+  if (c.settings) S.settings = Object.assign({}, S.settings, c.settings);
+}
+function renderSync() { const e = $("#sync"); if (e) e.textContent = syncMsg; }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function initFb() {
+  if (!cfg.firebase) { syncMsg = "📱 이 기기에 저장 (국시 오답 퀘스트 설정에서 로그인하면 계정에도)"; return renderSync(); }
+  try {
+    const B = "https://www.gstatic.com/firebasejs/10.12.2/";
+    await loadScript(B + "firebase-app-compat.js"); await loadScript(B + "firebase-auth-compat.js"); await loadScript(B + "firebase-firestore-compat.js");
+    fb = window.firebase; if (!fb.apps.length) fb.initializeApp(JSON.parse(cfg.firebase));
+    fdb = fb.firestore(); try { fdb.settings({ experimentalForceLongPolling: true, merge: true }); } catch (e) {}
+    fb.auth().onAuthStateChanged(async u => {
+      user = u || null;
+      if (!user) { syncMsg = "📱 이 기기에 저장 (로그인은 국시 오답 퀘스트 설정에서)"; return renderSync(); }
+      try { const d = await fdb.collection("users").doc(user.uid).collection("law").doc("state").get(); if (d.exists) merge(d.data()); save(); render(); }
+      catch (e) { syncMsg = "⚠ 계정에서 못 불러옴(" + (e.code || "오류") + ")"; renderSync(); }
+    });
+  } catch (e) { syncMsg = "📱 이 기기에 저장 (Firebase 연결 실패)"; renderSync(); }
+}
+
+/* ---- 공부 순서: 안 한 주제 먼저(노트 순서), 다 했으면 가장 오래전에 한 주제 ---- */
+function nextTopic() {
+  const pool = POOL(); if (!pool.length) return null;
+  const fresh = pool.find(t => !S.topics[t.id]);
+  if (fresh) return fresh;
+  return pool.slice().sort((a, b) => String(S.topics[a.id].last).localeCompare(String(S.topics[b.id].last)) || (S.topics[a.id].n - S.topics[b.id].n))[0];
+}
+const quotaMet = () => dayOf(today()).ans >= S.settings.quota;
+
+/* ---- 화면 상태 ---- */
+let view = "home", run = null, quiz = null;
+function startTopic(id, onlyWrong) {
+  const t = TB[id]; if (!t) return;
+  const qs = t.p.map((p, i) => ({ key: t.id + "p" + i, q: p[0], choices: shuffle(p[1].map((c, j) => ({ c, ok: j === p[2] }))), why: p[3] }));
+  run = { t, qs, i: 0, card: true, pick: null, res: [] }; view = "run"; render(); window.scrollTo(0, 0);
+}
+function startWrong() {
+  const qs = (S.wrong || []).map(k => { const m = k.match(/^(.+)p(\d+)$/), t = m && TB[m[1]], p = t && t.p[+m[2]]; return p && inLaw(t) ? { key: k, tid: t.id, q: p[0], choices: shuffle(p[1].map((c, j) => ({ c, ok: j === p[2] }))), why: p[3] } : null; }).filter(Boolean);
+  if (!qs.length) return;
+  run = { t: { id: "_wrong", subj: "복습", law: "복습", title: "틀린 문제 다시 풀기", pts: [] }, qs: shuffle(qs).slice(0, 10), i: 0, card: false, pick: null, res: [], wrongRun: true };
+  view = "run"; render(); window.scrollTo(0, 0);
+}
+function answer(j) {
+  if (!run || run.pick != null) return;
+  const q = run.qs[run.i], ok = q.choices[j].ok; run.pick = j; run.res.push(ok);
+  const x = dayOf(today()); x.ans++; if (ok) x.ok++;
+  const w = new Set(S.wrong || []); if (ok) { if (run.wrongRun) w.delete(q.key); } else w.add(q.key); S.wrong = [...w];
+  save(); render();
+}
+function nextQ() {
+  run.i++; run.pick = null;
+  if (run.i < run.qs.length) return render();
+  if (!run.wrongRun) {
+    const d = today(), x = dayOf(d), st = S.topics[run.t.id] || { n: 0, ok: 0, ans: 0 };
+    st.n++; st.last = d; st.ans += run.res.length; st.ok += run.res.filter(Boolean).length; S.topics[run.t.id] = st;
+    if (!x.topics.includes(run.t.id)) x.topics.push(run.t.id);
+  }
+  lastRun = { title: run.t.title, ok: run.res.filter(Boolean).length, n: run.res.length };
+  save(); run = null; view = "home"; render(); window.scrollTo(0, 0);
+}
+let lastRun = null;
+
+/* ---- 쪽지시험: 오늘(+그동안) 공부한 주제의 '재료'로 새 문제를 만든다. 연습문제는 다시 내지 않는다 ---- */
+// 쪽지시험: 같은 문제는 다시 안 낸다.
+// 재료(f) 하나로 3가지 다른 문제를 만든다: 앞→뒤 4지선다(fw), OX(ox), 뒤→앞 4지선다(rv).
+// 한 번 푼 문제(S.seen)는 빼고, 연습문제와 같은 걸 묻는 재료는 fw·ox를 빼고 rv만 쓴다. 한 시험에 같은 재료는 1문제만.
+const qn = t => String(t || "").replace(/[\s.,?!·()\[\]"'「」~:;/%]+/g, "");
+const qg = t => { const n = qn(t), g = new Set(); for (let i = 0; i < n.length - 1; i++) g.add(n.slice(i, i + 2)); return g; };
+const qs = (a, b) => { if (!a.size || !b.size) return 0; let k = 0; a.forEach(x => { if (b.has(x)) k++; }); return k / Math.min(a.size, b.size); };
+const qCat = st => /(기한|주기|기간|이내|전|후|때|일|년|개월|시기)$/.test(qn(st)) ? "time" : /(사람|주체|기관|자|장|권자|단체|위원회|공단|곳)$/.test(qn(st)) ? "who" : /(근거|법|조항)$/.test(qn(st)) ? "law" : /(금액|비율|원|명|수|%|퍼센트)$/.test(qn(st)) ? "num" : "etc";
+const likePractice = (t, f) => (t.p || []).some(p => qn(p[1][0]) === qn(f[1]) && qs(qg(f[0]), qg(p[0])) >= 0.4);
+function quizPool() {
+  const d = today(), todayIds = dayOf(d).topics.filter(id => TB[id] && inLaw(TB[id])), studied = POOL().filter(t => S.topics[t.id]).map(t => t.id);
+  const order = [...shuffle(todayIds.slice()), ...shuffle(studied.filter(id => !todayIds.includes(id)))];
+  const facts = []; order.forEach(id => { if (TB[id]) (TB[id].f || []).forEach((f, fi) => facts.push({ id, fi, f })); });
+  return facts;
+}
+function mkQuizItem(o, kind) {
+  const [stem, ans, ds] = o.f, t = TB[o.id], key = o.id + ":" + o.fi + ":" + kind;
+  if (kind === "ox") { const truth = Math.random() < 0.5, val = truth ? ans : ds[Math.floor(Math.random() * ds.length)]; return { key, law: tag(t), title: t.title, ox: true, q: "「" + stem + "」 = " + val, choices: [{ c: "O", ok: truth }, { c: "X", ok: !truth }], why: "정답: " + stem + " = " + ans }; }
+  if (kind === "rv") {
+    // 오답 보기는 같은 종류(사람·기관끼리, 기한·주기끼리 …)에서 고르고, 정답이 겹칠 수 있는 재료는 뺀다
+    if (/없는|아닌|않는/.test(stem)) return null;                       // '없는 것'을 묻는 재료는 거꾸로 물으면 헷갈린다
+    const A = qn(ans), mine = qCat(stem), same = [], rest = [];
+    TOPICS.filter(x => x.subj === t.subj && x.law === t.law).forEach(x => (x.f || []).forEach(g => {
+      const G = qn(g[1]); if (/없는|아닌|않는/.test(g[0]) || g[0] === stem || G === A || G.includes(A) || A.includes(G) || same.includes(g[0]) || rest.includes(g[0])) return;
+      (qCat(g[0]) === mine ? same : rest).push(g[0]);
+    }));
+    if (same.length < 3) return null;                                   // 같은 종류 보기가 모자라면 이 형식은 안 낸다
+    return { key, law: tag(t), title: t.title, ox: false, q: "「" + ans + "」에 해당하는 것은?", choices: shuffle([{ c: stem, ok: true }, ...shuffle(same).slice(0, 3).map(c => ({ c, ok: false }))]), why: "정답: " + stem + " = " + ans };
+  }
+  return { key, law: tag(t), title: t.title, ox: false, q: "「" + stem + "」으로 옳은 것은?", choices: shuffle([{ c: ans, ok: true }, ...ds.slice(0, 3).map(c => ({ c, ok: false }))]), why: "정답: " + ans };
+}
+function buildQuiz() {
+  const items = [];
+  for (const o of quizPool()) {
+    if (items.length >= QUIZ_N) break;
+    const kinds = (likePractice(TB[o.id], o.f) ? ["rv"] : shuffle(["fw", "ox", "rv"])).filter(k => !S.seen[o.id + ":" + o.fi + ":" + k]);
+    for (const k of kinds) { const it = mkQuizItem(o, k); if (it) { items.push(it); break; } }
+  }
+  return shuffle(items);
+}
+function startQuiz() { const items = buildQuiz(); if (!items.length) { quiz = null; view = "home"; alert("오늘까지 공부한 내용으로 만들 수 있는 새 문제를 다 풀었어요. 내일 새 주제를 공부하면 새 문제가 생겨요."); return render(); } quiz = { items, i: 0, pick: null, res: [] }; view = "quiz"; render(); window.scrollTo(0, 0); }
+function quizAnswer(j) { if (!quiz || quiz.pick != null) return; const it = quiz.items[quiz.i]; quiz.pick = j; it.pick = j; quiz.res.push(it.choices[j].ok); if (it.key) { S.seen[it.key] = (S.seen[it.key] || 0) + 1; save(); } render(); }
+function quizNext() {
+  quiz.i++; quiz.pick = null;
+  if (quiz.i < quiz.items.length) return render();
+  const score = quiz.res.filter(Boolean).length, x = dayOf(today());
+  if (!x.quiz || score >= (x.quiz.score || 0)) x.quiz = { score, total: quiz.items.length, at: new Date().toISOString() };
+  save(); view = "result"; render(); window.scrollTo(0, 0);
+}
+
+/* ---- 그리기 ---- */
+function render() {
+  const t0 = today(), days = [...new Set(SUBJECTS.map(s => s.exam))].sort().filter(d => diff(t0, d) >= 0);
+  $("#chips").innerHTML = days.map(d => { const n = diff(t0, d), md = +d.slice(5, 7) + "/" + +d.slice(8); return '<span class="chip' + (n <= 7 ? " red" : "") + '">' + (n ? "D-" + n : "D-DAY") + " " + SUBJECTS.filter(s => s.exam === d).map(s => s.k).join("·") + " (" + md + ")</span>"; }).join("");
+  renderSync();
+  const v = $("#view");
+  if (!TOPICS.length) { v.innerHTML = '<div class="notice">문제 파일(bank.js)을 못 불러왔어요. law 폴더에 bank.js가 같이 올라갔는지 확인해 주세요.</div>'; return; }
+  v.innerHTML = view === "run" ? viewRun() : view === "quiz" ? viewQuiz() : view === "result" ? viewResult() : view === "topics" ? viewTopics() : view === "settings" ? viewSettings() : viewHome();
+}
+function viewHome() {
+  const t0 = today(), x = dayOf(t0), q = S.settings.quota, pct = Math.min(100, Math.round(Math.min(x.ans, q) / q * 100)), met = x.ans >= q, nt = nextTopic();
+  const pool = POOL(), done = pool.filter(t => S.topics[t.id]).length, SJ = curSubj(), L = curLaw(), here = SJ === "전체" ? "전체 과목" : UNIT_MENU[SJ] && L !== "전체" ? (SJ === "법규" ? L : SJ + " · " + L) : SJ;
+  let h = "";
+  h += '<section class="sheet"><h2>📚 어떤 과목을 공부할까요?</h2><div class="lawpick">' + ["전체"].concat(SUBJECTS.map(s => s.k)).map(k => { const s = SB[k], n = k === "전체" ? TOPICS.length : TOPICS.filter(t => t.subj === k).length; return '<button class="btn sm' + (SJ === k ? " primary" : "") + '" data-act="subj" data-id="' + esc(k) + '">' + (s ? s.ic + " " : "") + esc(k) + (n ? "" : " · 준비 중") + "</button>"; }).join("") + "</div>";
+  if (UNIT_MENU[SJ]) h += '<h3 class="sub">' + (SJ === "법규" ? "⚖️ 어떤 법?" : "📖 어떤 단원?") + '</h3><div class="lawpick">' + ["전체"].concat(UNIT_MENU[SJ]).map(k => { const n = TOPICS.filter(t => t.subj === SJ && (k === "전체" || t.law === k)).length; return '<button class="btn sm' + (L === k ? " primary" : "") + '" data-act="law" data-id="' + esc(k) + '">' + esc(k) + (n ? "" : " · 준비 중") + "</button>"; }).join("") + "</div>";
+  h += '<p class="small muted" style="margin:0">' + (SJ === "전체" ? "문제가 있는 과목을 모두 순서대로 공부해요." : "공부하기·쪽지시험·틀린 문제가 <b>" + esc(here) + "</b>만 나와요.") + (SB[SJ] ? " · 시험 " + +SB[SJ].exam.slice(5, 7) + "월 " + +SB[SJ].exam.slice(8) + "일" : "") + "</p></section>";
+  if (!pool.length) return h + '<div class="notice">📭 <b>' + esc(here) + "</b> 문제는 아직 준비 중이에요. 정리한 내용을 Claude에게 보내 주면 문제를 만들어 여기에 넣어요. 지금은 다른 과목을 골라 주세요.</div>";
+  if (lastRun) h += '<div class="notice ok">✅ <b>' + esc(lastRun.title) + "</b> 끝 · " + lastRun.n + "문제 중 " + lastRun.ok + "개 맞음</div>";
+  h += '<section class="sheet"><div class="row" style="justify-content:space-between;align-items:flex-end"><h2>🎯 오늘 할당량</h2><span class="pct' + (met ? " ok" : "") + '">' + pct + '%</span></div><div class="bar' + (met ? " done" : "") + '"><i style="width:' + pct + '%"></i></div><p class="small muted" style="margin:0">' + (met ? "할당량 완료! 아래 쪽지시험을 볼 수 있어요." : "문제 " + Math.min(x.ans, q) + "/" + q + " — " + (q - x.ans) + "문제 더 풀면 쪽지시험이 열려요") + " · 오늘 맞힌 문제 " + x.ok + "개</p>" +
+    '<button class="btn primary big" data-act="next">' + (S.topics[nt.id] ? "복습하기 → " : "이어서 공부하기 → ") + (tag(nt) && (SJ === "전체" || L === "전체") ? esc(tag(nt)) + " · " : "") + esc(nt.title) + "</button></section>";
+  h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>📝 쪽지시험 (최대 ' + QUIZ_N + '문제)</h2>' + (x.quiz ? '<span class="chip">최고 ' + x.quiz.score + "/" + x.quiz.total + "</span>" : "") + '</div><p class="small muted" style="margin:0">오늘 공부한 내용으로 <b>처음 보는 문제</b>만 나와요. 연습문제·앞서 푼 쪽지시험과 같은 문제는 빼요. 모자라면 그동안 공부한 주제에서 채우고, 그래도 모자라면 그만큼만 내요.</p>' +
+    '<button class="btn big' + (met ? " primary" : "") + '" data-act="quiz"' + (met ? "" : " disabled") + ">" + (met ? (x.quiz ? "다시 보기" : "쪽지시험 시작") : "🔒 할당량을 채우면 열려요") + "</button></section>";
+  const todayT = x.topics.map(id => TB[id]).filter(Boolean);
+  h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>✅ 오늘 한 주제</h2><span class="chip">' + todayT.length + "개</span></div>" + (todayT.length ? '<ul class="list">' + todayT.map(t => '<li><span class="t"><span class="law">' + esc(t.subj + (t.law !== t.subj ? " · " + t.law : "")) + "</span><b>" + esc(t.title) + '</b></span><button class="btn sm" data-act="study" data-id="' + t.id + '">다시</button></li>').join("") + "</ul>" : '<p class="small muted" style="margin:0">아직 없어요.</p>') + "</section>";
+  const wn = (S.wrong || []).filter(k => { const m = k.match(/^(.+)p\d+$/); return m && TB[m[1]] && inLaw(TB[m[1]]); }).length;
+  h += '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>🔁 틀린 문제</h2><span class="chip">' + wn + "개</span></div>" + (wn ? '<button class="btn" data-act="wrong">틀린 문제 다시 풀기 (최대 10개)</button><p class="small muted" style="margin:0">맞히면 목록에서 빠져요.</p>' : '<p class="small muted" style="margin:0">없어요.</p>') + "</section>";
+  h += '<div class="row"><button class="btn" data-act="topics">📚 ' + (SJ === "전체" ? "주제 전체" : esc(here) + " 주제") + ' 보기 (' + done + "/" + pool.length + ')</button><button class="btn ghost" data-act="settings">⚙️ 하루 문제 수</button></div>';
+  return h;
+}
+function viewTopics() {
+  return '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>📚 주제 전체</h2><button class="btn sm ghost" data-act="home">닫기</button></div>' +
+    groupsOf(POOL()).map(([sj, L]) => '<h3 class="sub">' + esc((SB[sj] ? SB[sj].ic + " " : "") + sj + (L !== sj ? " · " + L : "")) + "</h3><ul class=\"list\">" + POOL().filter(t => t.subj === sj && t.law === L).map(t => { const s = S.topics[t.id]; return '<li><span class="t"><b>' + esc(t.title) + '</b><span class="small muted">' + (s ? "공부 " + s.n + "번 · 맞힘 " + s.ok + "/" + s.ans : "아직 안 함") + '</span></span><button class="btn sm" data-act="study" data-id="' + t.id + '">' + (s ? "다시" : "시작") + "</button></li>"; }).join("") + "</ul>").join("") + "</section>";
+}
+function viewSettings() {
+  return '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>⚙️ 하루 문제 수</h2><button class="btn sm ghost" data-act="home">닫기</button></div><p class="small muted" style="margin:0">주제 하나에 연습문제 3개예요. 5개 이상으로 정해요.</p><div class="row">' +
+    [6, 9, 12, 15].map(k => '<button class="btn' + (S.settings.quota === k ? " primary" : "") + '" data-act="quota" data-id="' + k + '">' + k + "문제</button>").join("") + "</div></section>";
+}
+function steps(res, i, total) { let s = ""; for (let k = 0; k < total; k++) s += "<i class=\"" + (k < res.length ? (res[k] ? "ok" : "bad") : k === i ? "on" : "") + "\"></i>"; return '<div class="steps">' + s + "</div>"; }
+function viewRun() {
+  const r = run, t = r.t;
+  let h = '<section class="sheet"><div class="row" style="justify-content:space-between"><div><span class="law">' + esc(t.subj + (t.law !== t.subj ? " · " + t.law : "")) + "</span><h2>" + esc(t.title) + '</h2></div><button class="btn sm ghost" data-act="exit">나가기</button></div>';
+  if (r.card) return h + '<ul class="pts">' + t.pts.map(p => "<li>" + esc(p) + "</li>").join("") + '</ul><button class="btn primary big" data-act="toQ">문제 풀기 (' + r.qs.length + "문제) →</button></section>";
+  const q = r.qs[r.i];
+  h += steps(r.res, r.i, r.qs.length) + '<div class="q">' + (r.i + 1) + ". " + esc(q.q) + '</div><div class="choices">' +
+    q.choices.map((c, j) => '<button class="choice' + (r.pick != null ? (c.ok ? " right" : j === r.pick ? " wrong" : "") : "") + '" data-act="ans" data-id="' + j + '"' + (r.pick != null ? " disabled" : "") + ">" + (j + 1) + ". " + esc(c.c) + "</button>").join("") + "</div>";
+  if (r.pick != null) h += '<div class="why">' + (q.choices[r.pick].ok ? "⭕ 맞았어요. " : "❌ 틀렸어요. 정답: " + esc(q.choices.find(c => c.ok).c) + "<br>") + esc(q.why || "") + '</div><button class="btn primary big" data-act="nextQ">' + (r.i + 1 < r.qs.length ? "다음 문제 →" : "끝내기") + "</button>";
+  return h + "</section>";
+}
+function viewQuiz() {
+  const z = quiz, it = z.items[z.i];
+  let h = '<section class="sheet"><div class="row" style="justify-content:space-between"><h2>📝 쪽지시험 ' + (z.i + 1) + "/" + z.items.length + '</h2><button class="btn sm ghost" data-act="exit">그만하기</button></div>' + steps(z.res, z.i, z.items.length) +
+    '<span class="law">' + (it.law ? esc(it.law) + " · " : "") + esc(it.title) + "</span>" + (it.ox ? '<div class="small muted">맞으면 O, 틀리면 X</div>' : "") + '<div class="q">' + esc(it.q) + "</div>" +
+    '<div class="' + (it.ox ? "oxrow" : "choices") + '">' + it.choices.map((c, j) => '<button class="choice' + (it.ox ? " ox" : "") + (z.pick != null ? (c.ok ? " right" : j === z.pick ? " wrong" : "") : "") + '" data-act="qans" data-id="' + j + '"' + (z.pick != null ? " disabled" : "") + ">" + (it.ox ? "" : (j + 1) + ". ") + esc(c.c) + "</button>").join("") + "</div>";
+  if (z.pick != null) h += '<div class="why">' + (it.choices[z.pick].ok ? "⭕ 맞았어요. " : "❌ 틀렸어요. ") + esc(it.why) + '</div><button class="btn primary big" data-act="qnext">' + (z.i + 1 < z.items.length ? "다음 →" : "결과 보기") + "</button>";
+  return h + "</section>";
+}
+function viewResult() {
+  const z = quiz, score = z.res.filter(Boolean).length, wrong = z.items.filter(it => it.pick != null && !it.choices[it.pick].ok);
+  return '<section class="sheet"><h2>📝 쪽지시험 결과</h2><div class="score">' + score + " / " + z.items.length + '</div><div class="bar' + (score === z.items.length ? " done" : "") + '"><i style="width:' + Math.round(score / z.items.length * 100) + '%"></i></div>' +
+    (wrong.length ? '<h3 class="sub">틀린 것 ' + wrong.length + '개</h3><ul class="list">' + wrong.map(it => '<li style="flex-direction:column;align-items:stretch"><span class="law">' + (it.law ? esc(it.law) + " · " : "") + esc(it.title) + "</span><b>" + esc(it.q) + '</b><span class="small">내 답: ' + esc(it.choices[it.pick].c) + " · " + esc(it.why) + "</span></li>").join("") + "</ul>" : '<div class="notice ok">전부 맞았어요! 👏</div>') +
+    '<div class="row"><button class="btn primary" data-act="quiz">한 번 더 (새 문제로)</button><button class="btn" data-act="home">처음으로</button></div></section>';
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === "next") { const nt = nextTopic(); return nt ? startTopic(nt.id) : render(); }
+  if (a === "study") return startTopic(id);
+  if (a === "toQ") { run.card = false; return render(); }
+  if (a === "ans") return answer(+id);
+  if (a === "nextQ") return nextQ();
+  if (a === "exit") { run = null; quiz = null; view = "home"; return render(); }
+  if (a === "quiz") { if (quotaMet()) startQuiz(); return; }
+  if (a === "qans") return quizAnswer(+id);
+  if (a === "qnext") return quizNext();
+  if (a === "wrong") return startWrong();
+  if (a === "subj") { S.settings.subj = id || "전체"; save(); lastRun = null; view = "home"; render(); window.scrollTo(0, 0); return; }
+  if (a === "law") { if (curSubj() === "법규") S.settings.law = id || "전체"; else S.settings.units = Object.assign({}, S.settings.units, { [curSubj()]: id || "전체" }); save(); lastRun = null; view = "home"; render(); window.scrollTo(0, 0); return; }
+  if (a === "topics" || a === "settings" || a === "home") { view = a; lastRun = a === "home" ? lastRun : null; render(); window.scrollTo(0, 0); return; }
+  if (a === "quota") { S.settings.quota = Math.max(5, +id || 6); save(); view = "home"; return render(); }
+});
+render(); initFb();
+</script>
+</body>
+</html>
