@@ -1,7 +1,7 @@
 {
- "at": "01/02 07:11",
+ "at": "01/02 18:12",
  "date": "2027-01-02",
- "summary": "총 14건(신규 0). 사이트별 메디잡 14 (자동 수집 01/02 07:11, 굿잡피티 실패(HTTPError), 메디잡 2, 경력직만 뽑는 공고 뺌 2건).",
+ "summary": "총 16건(신규 3). 사이트별 메디잡 16 (자동 수집 01/02 18:12, 굿잡피티 실패(HTTPError), 메디잡 3).",
  "checked": "자동 수집 (매일)",
  "items": [
   {
@@ -154,11 +154,37 @@
    "career": "신입",
    "pay": "물리치료사 연봉: 2,900 ~ 2,900 만원",
    "deadline": "채용시마감",
-   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3806347",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3810570",
    "source": "메디잡",
    "kind": "병원(종류 확인 중)",
-   "first": "2026-12-27",
-   "isNew": false
+   "first": "2027-01-02",
+   "isNew": true
+  },
+  {
+   "hospital": "인천더드림병원 ((27년도 졸업예정자 지원 가능) 물리치…)",
+   "region": "인천 계양구",
+   "type": "계약직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3810602",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2027-01-02",
+   "isNew": true
+  },
+  {
+   "hospital": "인천더드림병원 ((관리급여 도수치료) 도수치료실 근무 물…)",
+   "region": "인천 계양구",
+   "type": "계약직",
+   "career": "경력무관",
+   "pay": "",
+   "deadline": "채용시마감",
+   "url": "https://www.medijob.cc/com/cpn/com_cpn_100_view_02?recruitSeqno=3810606",
+   "source": "메디잡",
+   "kind": "병원",
+   "first": "2027-01-02",
+   "isNew": true
   },
   {
    "hospital": "청병원 (강동구청역 3번출구 청병원 물리치료사 구…)",
